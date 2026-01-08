@@ -268,6 +268,22 @@ class ExtractionResponse(BaseModel):
     candidates: List[TPCandidateResponse]
 
 
+class BilledExtractionRequest(BaseModel):
+    """Extraction request with case_id for billing"""
+    artifact_id: str
+    case_id: str  # Required for billing
+    chunk_ids: Optional[List[str]] = None
+
+
+class BilledExtractionResponse(BaseModel):
+    """Extraction response with usage info"""
+    artifact_id: str
+    case_id: str
+    candidates_count: int
+    candidates: List[TPCandidateResponse]
+    usage: Dict[str, Any]  # cost_cents, remaining_cents, etc.
+
+
 # ============ Promotion Schemas ============
 
 class PromotionRequest(BaseModel):
@@ -278,3 +294,77 @@ class PromotionResponse(BaseModel):
     success: bool
     turning_point: Optional[TurningPointResponse] = None
     errors: List[str] = []
+
+
+# ============ Billing Schemas ============
+
+class BudgetStatus(str, Enum):
+    ACTIVE = "active"
+    EXHAUSTED = "exhausted"
+    LOCKED = "locked"
+
+
+class UsageStatus(str, Enum):
+    RESERVED = "reserved"
+    FINALIZED = "finalized"
+    VOID = "void"
+
+
+class ProfileResponse(BaseModel):
+    user_id: str
+    wallet_balance_cents: int
+    created_at: str
+
+
+class CaseBudgetResponse(BaseModel):
+    id: str
+    budget_cap_cents: int
+    budget_spent_cents: int
+    budget_remaining_cents: int
+    budget_status: str
+
+
+class UsageLedgerEntry(BaseModel):
+    id: str
+    user_id: str
+    case_id: Optional[str]
+    request_id: str
+    action: str
+    model: Optional[str]
+    input_tokens: int
+    output_tokens: int
+    cost_cents: int
+    status: str
+    meta: Dict[str, Any]
+    created_at: str
+
+
+class AuthorizeUsageRequest(BaseModel):
+    case_id: str
+    action: str
+    estimated_cost_cents: int
+    model: Optional[str] = None
+    meta: Optional[Dict[str, Any]] = None
+
+
+class AuthorizeUsageResponse(BaseModel):
+    ok: bool
+    ledger_id: Optional[str] = None
+    remaining_case_cents: Optional[int] = None
+    error: Optional[str] = None
+
+
+class FinalizeUsageRequest(BaseModel):
+    request_id: str
+    input_tokens: int
+    output_tokens: int
+    final_cost_cents: int
+    status: str = "finalized"  # finalized | void
+
+
+class FinalizeUsageResponse(BaseModel):
+    ok: bool
+    spent: int = 0
+    remaining: int = 0
+    error: Optional[str] = None
+
