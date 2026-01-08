@@ -247,6 +247,9 @@ class EventType(str, Enum):
     TP_TP_LINKED = "tp_tp_linked"
     TP_INTERACTION_SUBMITTED = "tp_interaction_submitted"
     INITIAL_TP_SUGGESTED = "initial_tp_suggested"
+    # Phase 4B additions
+    TP_EXPANDED = "tp_expanded"
+    CASE_STATE_UPDATED = "case_state_updated"
 
 
 class CaseEventCreate(BaseModel):
