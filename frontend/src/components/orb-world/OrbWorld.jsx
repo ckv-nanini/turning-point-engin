@@ -14,7 +14,7 @@
  * - satellites
  * - API writes
  */
-import React, { useEffect, useState, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { MotionEngine, RING_CONFIG } from './MotionEngine';
 import { OrbRenderer, CenterDot, OrbitalRings } from './OrbRenderer';
 
@@ -24,22 +24,20 @@ const API_URL = process.env.REACT_APP_BACKEND_URL;
  * Hook to load canonical turning points for an artifact
  */
 function useTurningPoints(artifactId, token) {
-  const [turningPoints, setTurningPoints] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [state, setState] = useState({
+    turningPoints: [],
+    loading: !artifactId || !token ? false : true,
+    error: null
+  });
   
   useEffect(() => {
     // Skip if no artifact or token
     if (!artifactId || !token) {
-      // Use functional update to avoid lint warning
-      setTurningPoints(prev => prev.length === 0 ? prev : []);
-      setLoading(prev => prev === false ? prev : false);
       return;
     }
     
     let cancelled = false;
-    setLoading(true);
-    setError(null);
+    setState(prev => ({ ...prev, loading: true, error: null }));
     
     // Fetch canonical equalized turning points (NOT tp_candidates)
     fetch(`${API_URL}/api/turning-points`, {
@@ -56,14 +54,12 @@ function useTurningPoints(artifactId, token) {
         if (cancelled) return;
         // Filter to only TPs for this artifact
         const artifactTPs = data.filter(tp => tp.artifact_id === artifactId);
-        setTurningPoints(artifactTPs);
-        setLoading(false);
+        setState({ turningPoints: artifactTPs, loading: false, error: null });
       })
       .catch(err => {
         if (cancelled) return;
         console.error('Error loading turning points:', err);
-        setError(err.message);
-        setLoading(false);
+        setState({ turningPoints: [], loading: false, error: err.message });
       });
     
     return () => {
@@ -71,7 +67,7 @@ function useTurningPoints(artifactId, token) {
     };
   }, [artifactId, token]);
   
-  return { turningPoints, loading, error };
+  return state;
 }
 
 /**
@@ -96,15 +92,14 @@ export function OrbWorld({
   
   const { turningPoints, loading, error } = useTurningPoints(artifactId, token);
   
+  // Update callback for engine
+  const handleOrbUpdate = useCallback((updatedOrbs) => {
+    setOrbs(updatedOrbs);
+  }, []);
+  
   // Initialize motion engine when TPs change
   useEffect(() => {
-    if (!turningPoints.length) {
-      // Use functional update
-      setOrbs(prev => prev.length === 0 ? prev : []);
-      return;
-    }
-    
-    // Create or reuse engine
+    // Create engine if needed
     if (!engineRef.current) {
       engineRef.current = new MotionEngine();
     }
@@ -114,19 +109,23 @@ export function OrbWorld({
     // Stop any existing animation
     engine.stop();
     
+    // Skip if no TPs
+    if (!turningPoints.length) {
+      setOrbs([]);
+      return;
+    }
+    
     // Initialize with turning points
     engine.initialize(turningPoints, center.x, center.y);
     
     // Start animation
-    engine.start((updatedOrbs) => {
-      setOrbs(updatedOrbs);
-    });
+    engine.start(handleOrbUpdate);
     
     // Cleanup
     return () => {
       engine.stop();
     };
-  }, [turningPoints, center.x, center.y]);
+  }, [turningPoints, center.x, center.y, handleOrbUpdate]);
   
   // Update engine center when dimensions change
   useEffect(() => {
@@ -257,19 +256,22 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     { id: 'tp-12', title: 'Edge TP 3', centrality_band: 'edge' },
   ], []);
   
+  // Update callback
+  const handleOrbUpdate = useCallback((updatedOrbs) => {
+    setOrbs(updatedOrbs);
+  }, []);
+  
   useEffect(() => {
     const engine = new MotionEngine();
     engineRef.current = engine;
     
     engine.initialize(mockTPs, center.x, center.y);
-    engine.start((updatedOrbs) => {
-      setOrbs(updatedOrbs);
-    });
+    engine.start(handleOrbUpdate);
     
     return () => {
       engine.stop();
     };
-  }, [center.x, center.y, mockTPs]);
+  }, [center.x, center.y, mockTPs, handleOrbUpdate]);
   
   return (
     <div 
