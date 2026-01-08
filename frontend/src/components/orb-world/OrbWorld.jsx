@@ -4,11 +4,12 @@
  * Phase 3A: Motion & Rendering
  * Phase 3B: Interaction Ladder + TP Overlay
  * Phase 3C: Case Token, Satellites, Engine Wiring
+ * Phase 4A: Bottom Sheet UI (replaces TP Overlay)
  */
 import React, { useEffect, useState, useRef, useMemo, useCallback, useReducer } from 'react';
 import { MotionEngine, RING_CONFIG } from './MotionEngine';
 import { OrbRenderer, CenterDot, OrbitalRings } from './OrbRenderer';
-import { TPOverlay } from './TPOverlay';
+import { BottomSheet, SHEET_STATE } from './BottomSheet';
 import { CaseToken } from './CaseToken';
 import { ActionSatellites } from './ActionSatellites';
 import { TitleTooltip } from './TitleTooltip';
