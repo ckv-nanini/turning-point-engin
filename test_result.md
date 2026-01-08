@@ -101,3 +101,168 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Phase 3 of Turning Point Engine: Orb World Mechanics
+  - Phase 3A (completed): Motion & Rendering - orbital visualization with deterministic motion
+  - Phase 3B: Interaction Ladder + TP Overlay - hover/click interactions, overlay panel
+  - Phase 3C: Case Token, Satellites, Engine Wiring - draggable case token, action satellites, API integration
+
+backend:
+  - task: "Reasoning Engines API (existing)"
+    implemented: true
+    working: true
+    file: "/app/backend/routers/engines.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Existing Phase 2 implementation - /api/engines/initial-tp and /api/engines/suggest-next endpoints"
+
+  - task: "Case Events API (extended)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routers/events.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Extended EventType enum with new event types: case_tp_linked, tp_tp_linked, tp_interaction_submitted, initial_tp_suggested"
+
+  - task: "TP Threads API (existing)"
+    implemented: true
+    working: true
+    file: "/app/backend/routers/threads.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Existing implementation for Case->TP linking via tp_threads table"
+
+frontend:
+  - task: "Orb World Motion & Rendering (Phase 3A)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/orb-world/OrbWorld.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Existing from previous fork - deterministic orbital motion working"
+
+  - task: "Interaction Ladder (Phase 3B)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/orb-world/OrbRenderer.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented hover/click interactions. Desktop hover=tooltip, click=open TP. Mobile first tap=tooltip (auto-dismiss 1.8s), second tap=open TP"
+
+  - task: "Title Tooltip Component"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/orb-world/TitleTooltip.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "New component showing TP title on hover/first-tap with arrow pointing to orb"
+
+  - task: "TP Overlay Panel (Phase 3B)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/orb-world/TPOverlay.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Shows equalized TP fields: title, confidence_band, centrality_band, core_claim, mechanism_vector, conditions, signals, actions, contraindications. Expand button is stub (Phase 4)"
+
+  - task: "Case Token (Phase 3C)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/orb-world/CaseToken.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Draggable case token at bottom. Drag-drop onto TP creates Case->TP link via /api/threads. Prevents duplicates. Shows feedback toast"
+
+  - task: "Action Satellites (Phase 3C)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/orb-world/ActionSatellites.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          3 satellites around selected TP:
+          1. Link ball (violet) - drag to another TP for TP->TP link
+          2. Interact ball (cyan) - opens textbox, Enter submits, logs tp_interaction_submitted
+          3. Suggest-next ball (amber) - calls /api/engines/suggest-next, highlights top 3
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Interaction Ladder (Phase 3B)"
+    - "TP Overlay Panel (Phase 3B)"
+    - "Case Token (Phase 3C)"
+    - "Action Satellites (Phase 3C)"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      Phase 3 implementation complete! Please test the following in Demo Mode:
+      
+      1. INTERACTION LADDER (Phase 3B):
+         - Desktop: Hover over orb should show title tooltip
+         - Desktop: Click orb should open TP overlay on right
+         - Click outside/X to deselect
+      
+      2. TP OVERLAY PANEL:
+         - Should show: title, confidence/centrality badges
+         - Should show: core_claim, mechanism_vector (cyan), conditions, signals (green), actions (amber), contraindications (red)
+         - Expand button is stub (console log only)
+      
+      3. CASE TOKEN (Phase 3C):
+         - Orange cube at bottom labeled "Demo"
+         - Drag and drop onto an orb should show "Linked to TP" feedback
+         - Dragging to same orb again should show "Already linked"
+      
+      4. ACTION SATELLITES:
+         - When TP selected, 3 satellites appear around it
+         - Suggest (amber sparkle): click should highlight 3 random orbs, status shows "Suggestions highlighted"
+         - Interact (cyan chat): click opens textbox, type and press Enter should show "Interaction logged"
+         - Link (violet chain): drag to another orb should show "TP->TP linked"
+      
+      Test URL: http://localhost:3000
+      Click "Show Demo" to test with mock data
