@@ -1,22 +1,17 @@
 /**
  * OrbWorld - Main container for the orbital visualization
  * 
- * Phase 3A: Motion & Rendering ONLY
- * - World container
- * - Center source-of-truth dot
- * - Turning Point orbs in 4 orbital rings
- * - Deterministic orbital motion
- * 
- * NOT implemented (future phases):
- * - hover / click / selection
- * - overlays
- * - case token
- * - satellites
- * - API writes
+ * Phase 3A: Motion & Rendering
+ * Phase 3B: Interaction Ladder + TP Overlay
+ * Phase 3C: Case Token, Satellites, Engine Wiring
  */
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { MotionEngine, RING_CONFIG } from './MotionEngine';
 import { OrbRenderer, CenterDot, OrbitalRings } from './OrbRenderer';
+import { TPOverlay } from './TPOverlay';
+import { CaseToken } from './CaseToken';
+import { ActionSatellites } from './ActionSatellites';
+import { TitleTooltip } from './TitleTooltip';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -24,20 +19,22 @@ const API_URL = process.env.REACT_APP_BACKEND_URL;
  * Hook to load canonical turning points for an artifact
  */
 function useTurningPoints(artifactId, token) {
-  const [state, setState] = useState({
-    turningPoints: [],
-    loading: !artifactId || !token ? false : true,
-    error: null
-  });
+  const [turningPoints, setTurningPoints] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   
   useEffect(() => {
     // Skip if no artifact or token
     if (!artifactId || !token) {
+      setTurningPoints([]);
+      setLoading(false);
+      setError(null);
       return;
     }
     
     let cancelled = false;
-    setState(prev => ({ ...prev, loading: true, error: null }));
+    setLoading(true);
+    setError(null);
     
     // Fetch canonical equalized turning points (NOT tp_candidates)
     fetch(`${API_URL}/api/turning-points`, {
@@ -54,12 +51,15 @@ function useTurningPoints(artifactId, token) {
         if (cancelled) return;
         // Filter to only TPs for this artifact
         const artifactTPs = data.filter(tp => tp.artifact_id === artifactId);
-        setState({ turningPoints: artifactTPs, loading: false, error: null });
+        setTurningPoints(artifactTPs);
+        setLoading(false);
       })
       .catch(err => {
         if (cancelled) return;
         console.error('Error loading turning points:', err);
-        setState({ turningPoints: [], loading: false, error: err.message });
+        setTurningPoints([]);
+        setLoading(false);
+        setError(err.message);
       });
     
     return () => {
@@ -67,22 +67,35 @@ function useTurningPoints(artifactId, token) {
     };
   }, [artifactId, token]);
   
-  return state;
+  return { turningPoints, loading, error };
 }
 
 /**
- * OrbWorld Component
+ * OrbWorld Component - Full Phase 3 Implementation
  */
 export function OrbWorld({ 
   artifactId, 
+  caseId,
   token,
   width = 600,
   height = 600,
-  showRings = true 
+  showRings = true,
+  onSourceSwitch,
+  onCaseEvent
 }) {
   const containerRef = useRef(null);
   const engineRef = useRef(null);
   const [orbs, setOrbs] = useState([]);
+  
+  // Interaction state
+  const [selectedOrbId, setSelectedOrbId] = useState(null);
+  const [hoveredOrbId, setHoveredOrbId] = useState(null);
+  const [tooltipOrb, setTooltipOrb] = useState(null);
+  const [highlightedOrbIds, setHighlightedOrbIds] = useState([]);
+  
+  // Mobile tap state for double-tap detection
+  const lastTapRef = useRef({ orbId: null, time: 0 });
+  const tooltipTimeoutRef = useRef(null);
   
   // Compute center from dimensions
   const center = useMemo(() => ({ 
@@ -91,6 +104,12 @@ export function OrbWorld({
   }), [width, height]);
   
   const { turningPoints, loading, error } = useTurningPoints(artifactId, token);
+  
+  // Get selected orb data
+  const selectedOrb = useMemo(() => {
+    if (!selectedOrbId) return null;
+    return orbs.find(o => o.id === selectedOrbId) || null;
+  }, [selectedOrbId, orbs]);
   
   // Update callback for engine
   const handleOrbUpdate = useCallback((updatedOrbs) => {
@@ -109,9 +128,10 @@ export function OrbWorld({
     // Stop any existing animation
     engine.stop();
     
-    // Skip if no TPs
+    // Skip if no TPs - set orbs directly without triggering another effect
     if (!turningPoints.length) {
-      setOrbs([]);
+      engine.orbs = [];
+      handleOrbUpdate([]);
       return;
     }
     
@@ -133,6 +153,130 @@ export function OrbWorld({
       engineRef.current.center = { x: center.x, y: center.y };
     }
   }, [center.x, center.y]);
+  
+  // Clear tooltip timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (tooltipTimeoutRef.current) {
+        clearTimeout(tooltipTimeoutRef.current);
+      }
+    };
+  }, []);
+  
+  // Handle hover (desktop)
+  const handleOrbHover = useCallback((orbId) => {
+    setHoveredOrbId(orbId);
+    if (orbId) {
+      const orb = orbs.find(o => o.id === orbId);
+      setTooltipOrb(orb || null);
+    } else {
+      setTooltipOrb(null);
+    }
+  }, [orbs]);
+  
+  // Handle click/tap
+  const handleOrbClick = useCallback((orbId, isMobile = false) => {
+    const now = Date.now();
+    const lastTap = lastTapRef.current;
+    
+    if (isMobile) {
+      // Mobile: first tap = tooltip, second tap = open
+      if (lastTap.orbId === orbId && now - lastTap.time < 400) {
+        // Double tap - open overlay
+        setSelectedOrbId(orbId);
+        setTooltipOrb(null);
+        lastTapRef.current = { orbId: null, time: 0 };
+      } else {
+        // First tap - show tooltip
+        const orb = orbs.find(o => o.id === orbId);
+        setTooltipOrb(orb || null);
+        lastTapRef.current = { orbId, time: now };
+        
+        // Auto-dismiss after 1.8s
+        if (tooltipTimeoutRef.current) {
+          clearTimeout(tooltipTimeoutRef.current);
+        }
+        tooltipTimeoutRef.current = setTimeout(() => {
+          setTooltipOrb(null);
+          lastTapRef.current = { orbId: null, time: 0 };
+        }, 1800);
+      }
+    } else {
+      // Desktop: click = open overlay
+      if (selectedOrbId === orbId) {
+        // Deselect if already selected
+        setSelectedOrbId(null);
+      } else {
+        setSelectedOrbId(orbId);
+      }
+    }
+  }, [orbs, selectedOrbId]);
+  
+  // Handle deselect
+  const handleDeselect = useCallback(() => {
+    setSelectedOrbId(null);
+    setHighlightedOrbIds([]);
+  }, []);
+  
+  // Handle case event logging
+  const logCaseEvent = useCallback(async (eventType, eventData, referenceId = null) => {
+    if (!caseId || !token) return;
+    
+    try {
+      const response = await fetch(`${API_URL}/api/events`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          case_id: caseId,
+          event_type: eventType,
+          event_data: eventData,
+          reference_id: referenceId
+        })
+      });
+      
+      if (response.ok && onCaseEvent) {
+        onCaseEvent(eventType, eventData);
+      }
+    } catch (err) {
+      console.error('Failed to log case event:', err);
+    }
+  }, [caseId, token, onCaseEvent]);
+  
+  // Handle suggest-next satellite action
+  const handleSuggestNext = useCallback(async () => {
+    if (!selectedOrbId || !caseId || !artifactId || !token) return;
+    
+    try {
+      const response = await fetch(`${API_URL}/api/engines/suggest-next`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          caseId,
+          artifactId,
+          currentTurningPointId: selectedOrbId,
+          scope: 'active'
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        // Highlight top 3 recommendations
+        const topIds = data.recommendations.slice(0, 3).map(r => r.turning_point_id);
+        setHighlightedOrbIds(topIds);
+        
+        // Auto-clear highlights after 5 seconds
+        setTimeout(() => setHighlightedOrbIds([]), 5000);
+      }
+    } catch (err) {
+      console.error('Suggest-next failed:', err);
+    }
+  }, [selectedOrbId, caseId, artifactId, token]);
   
   // Empty state
   if (!artifactId) {
@@ -202,6 +346,12 @@ export function OrbWorld({
       className="relative bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden"
       style={{ width, height }}
       data-testid="orb-world"
+      onClick={(e) => {
+        // Deselect if clicking on background
+        if (e.target === containerRef.current) {
+          handleDeselect();
+        }
+      }}
     >
       {/* Orbital rings (subtle visual guides) */}
       {showRings && (
@@ -216,7 +366,53 @@ export function OrbWorld({
       <CenterDot x={center.x} y={center.y} />
       
       {/* Orbiting turning point orbs */}
-      <OrbRenderer orbs={orbs} />
+      <OrbRenderer 
+        orbs={orbs} 
+        selectedId={selectedOrbId}
+        hoveredId={hoveredOrbId}
+        highlightedIds={highlightedOrbIds}
+        onHover={handleOrbHover}
+        onClick={handleOrbClick}
+      />
+      
+      {/* Title tooltip */}
+      {tooltipOrb && !selectedOrbId && (
+        <TitleTooltip orb={tooltipOrb} />
+      )}
+      
+      {/* Action satellites (shown when TP selected) */}
+      {selectedOrb && caseId && (
+        <ActionSatellites
+          orb={selectedOrb}
+          caseId={caseId}
+          artifactId={artifactId}
+          token={token}
+          allOrbs={orbs}
+          onSuggestNext={handleSuggestNext}
+          onLogEvent={logCaseEvent}
+        />
+      )}
+      
+      {/* Case token (draggable) */}
+      {caseId && (
+        <CaseToken
+          caseId={caseId}
+          token={token}
+          containerRef={containerRef}
+          orbs={orbs}
+          onLinkCreated={(tpId) => {
+            logCaseEvent('case_tp_linked', { turning_point_id: tpId }, tpId);
+          }}
+        />
+      )}
+      
+      {/* TP Overlay panel */}
+      {selectedOrb && (
+        <TPOverlay
+          tp={selectedOrb.tp}
+          onClose={handleDeselect}
+        />
+      )}
       
       {/* Stats overlay (development) */}
       <div className="absolute bottom-2 left-2 text-xs text-zinc-600">
@@ -235,6 +431,16 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   const engineRef = useRef(null);
   const [orbs, setOrbs] = useState([]);
   
+  // Interaction state
+  const [selectedOrbId, setSelectedOrbId] = useState(null);
+  const [hoveredOrbId, setHoveredOrbId] = useState(null);
+  const [tooltipOrb, setTooltipOrb] = useState(null);
+  const [highlightedOrbIds, setHighlightedOrbIds] = useState([]);
+  
+  // Mobile tap state
+  const lastTapRef = useRef({ orbId: null, time: 0 });
+  const tooltipTimeoutRef = useRef(null);
+  
   const center = useMemo(() => ({ 
     x: width / 2, 
     y: height / 2 
@@ -242,19 +448,47 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   
   // Mock turning points for demo - memoized to avoid recreation
   const mockTPs = useMemo(() => [
-    { id: 'tp-1', title: 'Core TP 1', centrality_band: 'core' },
-    { id: 'tp-2', title: 'Core TP 2', centrality_band: 'core' },
-    { id: 'tp-3', title: 'Primary TP 1', centrality_band: 'primary' },
-    { id: 'tp-4', title: 'Primary TP 2', centrality_band: 'primary' },
-    { id: 'tp-5', title: 'Primary TP 3', centrality_band: 'primary' },
-    { id: 'tp-6', title: 'Secondary TP 1', centrality_band: 'secondary' },
-    { id: 'tp-7', title: 'Secondary TP 2', centrality_band: 'secondary' },
-    { id: 'tp-8', title: 'Secondary TP 3', centrality_band: 'secondary' },
-    { id: 'tp-9', title: 'Secondary TP 4', centrality_band: 'secondary' },
-    { id: 'tp-10', title: 'Edge TP 1', centrality_band: 'edge' },
-    { id: 'tp-11', title: 'Edge TP 2', centrality_band: 'edge' },
-    { id: 'tp-12', title: 'Edge TP 3', centrality_band: 'edge' },
+    { 
+      id: 'tp-1', 
+      title: 'Core Decision Point', 
+      centrality_band: 'core',
+      confidence_band: 'high',
+      core_claim: 'The fundamental assumption that shapes all subsequent decisions.',
+      mechanism_vector: ['causal reasoning', 'pattern recognition'],
+      conditions: ['requires data availability', 'assumes stable context'],
+      signals: ['early indicator A', 'trend signal B'],
+      actions: ['validate assumption', 'document rationale'],
+      contraindications: ['rapid change environment', 'incomplete data']
+    },
+    { 
+      id: 'tp-2', 
+      title: 'Strategic Pivot Point', 
+      centrality_band: 'core',
+      confidence_band: 'medium',
+      core_claim: 'A critical junction where strategy must adapt or fail.',
+      mechanism_vector: ['market analysis', 'risk assessment'],
+      conditions: ['competitive pressure', 'resource constraints'],
+      signals: ['market shift detected', 'competitor movement'],
+      actions: ['evaluate alternatives', 'prepare contingencies'],
+      contraindications: ['premature commitment', 'over-reaction']
+    },
+    { id: 'tp-3', title: 'Primary Factor Analysis', centrality_band: 'primary', confidence_band: 'high', core_claim: 'Key factor driving main outcome.', mechanism_vector: ['factor analysis'], conditions: ['stable environment'], signals: ['factor correlation'], actions: ['deep analysis'], contraindications: ['noise sensitivity'] },
+    { id: 'tp-4', title: 'Resource Allocation Node', centrality_band: 'primary', confidence_band: 'medium', core_claim: 'Determines resource distribution.', mechanism_vector: ['optimization'], conditions: ['budget constraints'], signals: ['utilization metrics'], actions: ['reallocate'], contraindications: ['sunk cost bias'] },
+    { id: 'tp-5', title: 'Risk Assessment Gate', centrality_band: 'primary', confidence_band: 'high', core_claim: 'Critical risk evaluation checkpoint.', mechanism_vector: ['risk modeling'], conditions: ['data completeness'], signals: ['risk indicators'], actions: ['mitigate'], contraindications: ['over-hedging'] },
+    { id: 'tp-6', title: 'Secondary Influence', centrality_band: 'secondary', confidence_band: 'medium', core_claim: 'Indirect but meaningful impact.', mechanism_vector: ['indirect effects'], conditions: ['time lag'], signals: ['delayed response'], actions: ['monitor'], contraindications: ['false attribution'] },
+    { id: 'tp-7', title: 'Feedback Loop Entry', centrality_band: 'secondary', confidence_band: 'low', core_claim: 'Entry point for feedback mechanisms.', mechanism_vector: ['feedback dynamics'], conditions: ['measurement capability'], signals: ['feedback intensity'], actions: ['tune response'], contraindications: ['oscillation risk'] },
+    { id: 'tp-8', title: 'Temporal Anchor', centrality_band: 'secondary', confidence_band: 'medium', core_claim: 'Time-dependent decision point.', mechanism_vector: ['temporal analysis'], conditions: ['timeline pressure'], signals: ['deadline proximity'], actions: ['time-box'], contraindications: ['rushing'] },
+    { id: 'tp-9', title: 'Integration Point', centrality_band: 'secondary', confidence_band: 'high', core_claim: 'Where multiple streams converge.', mechanism_vector: ['synthesis'], conditions: ['alignment'], signals: ['convergence indicator'], actions: ['integrate'], contraindications: ['forced fit'] },
+    { id: 'tp-10', title: 'Edge Consideration A', centrality_band: 'edge', confidence_band: 'low', core_claim: 'Peripheral factor to monitor.', mechanism_vector: ['edge detection'], conditions: ['low priority'], signals: ['weak signal'], actions: ['log'], contraindications: ['distraction'] },
+    { id: 'tp-11', title: 'Edge Consideration B', centrality_band: 'edge', confidence_band: 'low', core_claim: 'Another peripheral consideration.', mechanism_vector: ['boundary scan'], conditions: ['context dependent'], signals: ['edge case'], actions: ['note'], contraindications: ['over-analysis'] },
+    { id: 'tp-12', title: 'Boundary Condition', centrality_band: 'edge', confidence_band: 'medium', core_claim: 'Defines operational limits.', mechanism_vector: ['constraint mapping'], conditions: ['boundary testing'], signals: ['limit approach'], actions: ['set guardrails'], contraindications: ['false limits'] },
   ], []);
+  
+  // Get selected orb
+  const selectedOrb = useMemo(() => {
+    if (!selectedOrbId) return null;
+    return orbs.find(o => o.id === selectedOrbId) || null;
+  }, [selectedOrbId, orbs]);
   
   // Update callback
   const handleOrbUpdate = useCallback((updatedOrbs) => {
@@ -273,18 +507,139 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     };
   }, [center.x, center.y, mockTPs, handleOrbUpdate]);
   
+  // Cleanup tooltip timeout
+  useEffect(() => {
+    return () => {
+      if (tooltipTimeoutRef.current) {
+        clearTimeout(tooltipTimeoutRef.current);
+      }
+    };
+  }, []);
+  
+  // Handle hover
+  const handleOrbHover = useCallback((orbId) => {
+    setHoveredOrbId(orbId);
+    if (orbId && !selectedOrbId) {
+      const orb = orbs.find(o => o.id === orbId);
+      setTooltipOrb(orb || null);
+    } else if (!orbId) {
+      setTooltipOrb(null);
+    }
+  }, [orbs, selectedOrbId]);
+  
+  // Handle click/tap
+  const handleOrbClick = useCallback((orbId, isMobile = false) => {
+    const now = Date.now();
+    const lastTap = lastTapRef.current;
+    
+    if (isMobile) {
+      if (lastTap.orbId === orbId && now - lastTap.time < 400) {
+        setSelectedOrbId(orbId);
+        setTooltipOrb(null);
+        lastTapRef.current = { orbId: null, time: 0 };
+      } else {
+        const orb = orbs.find(o => o.id === orbId);
+        setTooltipOrb(orb || null);
+        lastTapRef.current = { orbId, time: now };
+        
+        if (tooltipTimeoutRef.current) {
+          clearTimeout(tooltipTimeoutRef.current);
+        }
+        tooltipTimeoutRef.current = setTimeout(() => {
+          setTooltipOrb(null);
+          lastTapRef.current = { orbId: null, time: 0 };
+        }, 1800);
+      }
+    } else {
+      if (selectedOrbId === orbId) {
+        setSelectedOrbId(null);
+      } else {
+        setSelectedOrbId(orbId);
+        setTooltipOrb(null);
+      }
+    }
+  }, [orbs, selectedOrbId]);
+  
+  // Handle deselect
+  const handleDeselect = useCallback(() => {
+    setSelectedOrbId(null);
+    setHighlightedOrbIds([]);
+  }, []);
+  
+  // Mock suggest-next for demo
+  const handleSuggestNext = useCallback(() => {
+    // Randomly highlight 3 orbs for demo
+    const available = orbs.filter(o => o.id !== selectedOrbId);
+    const shuffled = [...available].sort(() => Math.random() - 0.5);
+    const top3 = shuffled.slice(0, 3).map(o => o.id);
+    setHighlightedOrbIds(top3);
+    setTimeout(() => setHighlightedOrbIds([]), 5000);
+  }, [orbs, selectedOrbId]);
+  
+  const containerRef = useRef(null);
+  
   return (
     <div 
+      ref={containerRef}
       className="relative bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden"
       style={{ width, height }}
       data-testid="orb-world-demo"
+      onClick={(e) => {
+        if (e.target === containerRef.current) {
+          handleDeselect();
+        }
+      }}
     >
       <OrbitalRings centerX={center.x} centerY={center.y} rings={RING_CONFIG} />
       <CenterDot x={center.x} y={center.y} />
-      <OrbRenderer orbs={orbs} />
+      <OrbRenderer 
+        orbs={orbs} 
+        selectedId={selectedOrbId}
+        hoveredId={hoveredOrbId}
+        highlightedIds={highlightedOrbIds}
+        onHover={handleOrbHover}
+        onClick={handleOrbClick}
+      />
+      
+      {/* Title tooltip */}
+      {tooltipOrb && !selectedOrbId && (
+        <TitleTooltip orb={tooltipOrb} />
+      )}
+      
+      {/* Demo satellites (no API wiring) */}
+      {selectedOrb && (
+        <ActionSatellites
+          orb={selectedOrb}
+          caseId="demo-case"
+          artifactId="demo-artifact"
+          token={null}
+          allOrbs={orbs}
+          onSuggestNext={handleSuggestNext}
+          onLogEvent={() => {}}
+          isDemo={true}
+        />
+      )}
+      
+      {/* Demo case token */}
+      <CaseToken
+        caseId="demo-case"
+        token={null}
+        containerRef={containerRef}
+        orbs={orbs}
+        onLinkCreated={() => {}}
+        isDemo={true}
+      />
+      
+      {/* TP Overlay */}
+      {selectedOrb && (
+        <TPOverlay
+          tp={selectedOrb.tp}
+          onClose={handleDeselect}
+        />
+      )}
       
       <div className="absolute bottom-2 left-2 text-xs text-zinc-600">
-        Demo Mode · {orbs.length} TPs
+        Demo Mode · {orbs.length} TPs {highlightedOrbIds.length > 0 && '· Suggestions highlighted'}
       </div>
     </div>
   );
