@@ -690,6 +690,18 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         }
       }}
     >
+      {/* Demo source selector */}
+      <div className="absolute top-2 left-2 z-40">
+        <SourceSelector
+          projectId="demo-project"
+          caseId="demo-case"
+          currentArtifactId={currentArtifactId}
+          token={null}
+          onSourceChange={handleDemoSourceChange}
+          isDemo={true}
+        />
+      </div>
+      
       <OrbitalRings centerX={center.x} centerY={center.y} rings={RING_CONFIG} />
       <CenterDot x={center.x} y={center.y} />
       <OrbRenderer 
