@@ -506,12 +506,21 @@ export function OrbWorld({
         />
       )}
       
-      {/* Bottom Sheet (Phase 4A - replaces TP Overlay) */}
+      {/* Bottom Sheet (Phase 4A/4B) */}
       <BottomSheet
         tp={selectedOrb?.tp}
+        caseId={caseId}
+        artifactId={artifactId}
+        token={token}
         state={sheetState}
         onStateChange={handleSheetStateChange}
         onClose={handleDeselect}
+        onApplyComplete={(result) => {
+          logCaseEvent('tp_applied', { 
+            turning_point_id: selectedOrb?.id,
+            result_summary: result.actionable_advice?.substring(0, 100)
+          });
+        }}
       />
       
       {/* Stats overlay (development) */}
