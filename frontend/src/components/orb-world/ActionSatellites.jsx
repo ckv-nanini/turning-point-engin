@@ -6,9 +6,7 @@
  * 2. Interact ball → anchored textbox for interaction
  * 3. Suggest-next ball → calls suggest-next engine
  */
-import React, { useState, useRef, useCallback, useEffect } from 'react';
-
-const API_URL = process.env.REACT_APP_BACKEND_URL;
+import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 
 // Satellite configuration
 const SATELLITE_CONFIG = {
@@ -183,12 +181,14 @@ export function ActionSatellites({
   const [linkedTpIds, setLinkedTpIds] = useState(new Set());
   const [feedback, setFeedback] = useState(null);
   
-  const orbPosition = orb?.position || { x: 0, y: 0 };
+  // Memoize orbPosition to prevent unnecessary re-renders
+  const orbPosition = useMemo(() => orb?.position || { x: 0, y: 0 }, [orb?.position?.x, orb?.position?.y]);
+  const orbId = orb?.id;
   
   // Find orb under drag point
   const findOrbUnderPoint = useCallback((x, y) => {
     for (const o of allOrbs) {
-      if (o.id === orb.id) continue; // Skip self
+      if (o.id === orbId) continue; // Skip self
       const dx = x - o.position.x;
       const dy = y - o.position.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
@@ -197,7 +197,7 @@ export function ActionSatellites({
       }
     }
     return null;
-  }, [allOrbs, orb?.id]);
+  }, [allOrbs, orbId]);
   
   // Handle link drag
   const handleLinkDragStart = useCallback((e) => {
@@ -213,7 +213,7 @@ export function ActionSatellites({
     const clientY = e.clientY || e.touches?.[0]?.clientY;
     
     // Get container position
-    const container = e.currentTarget?.closest('[data-testid^="orb-world"]');
+    const container = document.querySelector('[data-testid^="orb-world"]');
     if (container) {
       const rect = container.getBoundingClientRect();
       setLinkDragPosition({
@@ -223,7 +223,7 @@ export function ActionSatellites({
     }
   }, [isLinkDragging]);
   
-  const handleLinkDragEnd = useCallback(async (e) => {
+  const handleLinkDragEnd = useCallback(async () => {
     if (!isLinkDragging || !linkDragPosition) {
       setIsLinkDragging(false);
       return;
@@ -237,10 +237,10 @@ export function ActionSatellites({
       } else if (isDemo) {
         setLinkedTpIds(prev => new Set([...prev, targetOrb.id]));
         setFeedback({ type: 'success', label: 'TP→TP linked' });
-        onLogEvent('tp_tp_linked', { from_tp: orb.id, to_tp: targetOrb.id });
+        onLogEvent('tp_tp_linked', { from_tp: orbId, to_tp: targetOrb.id });
       } else if (token) {
         // Log case_event for TP→TP link
-        onLogEvent('tp_tp_linked', { from_tp: orb.id, to_tp: targetOrb.id });
+        onLogEvent('tp_tp_linked', { from_tp: orbId, to_tp: targetOrb.id });
         setLinkedTpIds(prev => new Set([...prev, targetOrb.id]));
         setFeedback({ type: 'success', label: 'TP→TP linked' });
       } else {
@@ -252,24 +252,21 @@ export function ActionSatellites({
     
     setIsLinkDragging(false);
     setLinkDragPosition(null);
-  }, [isLinkDragging, linkDragPosition, findOrbUnderPoint, linkedTpIds, isDemo, token, orb?.id, onLogEvent]);
+  }, [isLinkDragging, linkDragPosition, findOrbUnderPoint, linkedTpIds, isDemo, token, orbId, onLogEvent]);
   
   // Global drag listeners
   useEffect(() => {
     if (isLinkDragging) {
-      const handleMove = (e) => handleLinkDragMove(e);
-      const handleEnd = (e) => handleLinkDragEnd(e);
-      
-      window.addEventListener('mousemove', handleMove);
-      window.addEventListener('mouseup', handleEnd);
-      window.addEventListener('touchmove', handleMove);
-      window.addEventListener('touchend', handleEnd);
+      window.addEventListener('mousemove', handleLinkDragMove);
+      window.addEventListener('mouseup', handleLinkDragEnd);
+      window.addEventListener('touchmove', handleLinkDragMove);
+      window.addEventListener('touchend', handleLinkDragEnd);
       
       return () => {
-        window.removeEventListener('mousemove', handleMove);
-        window.removeEventListener('mouseup', handleEnd);
-        window.removeEventListener('touchmove', handleMove);
-        window.removeEventListener('touchend', handleEnd);
+        window.removeEventListener('mousemove', handleLinkDragMove);
+        window.removeEventListener('mouseup', handleLinkDragEnd);
+        window.removeEventListener('touchmove', handleLinkDragMove);
+        window.removeEventListener('touchend', handleLinkDragEnd);
       };
     }
   }, [isLinkDragging, handleLinkDragMove, handleLinkDragEnd]);
@@ -281,9 +278,9 @@ export function ActionSatellites({
       setFeedback({ type: 'success', label: 'Interaction logged' });
     } else if (token && caseId) {
       onLogEvent('tp_interaction_submitted', { 
-        turning_point_id: orb.id, 
+        turning_point_id: orbId, 
         raw_text: text 
-      }, orb.id);
+      }, orbId);
       setFeedback({ type: 'success', label: 'Interaction logged' });
     } else {
       setFeedback({ type: 'error', message: 'Setup Required' });
@@ -291,7 +288,7 @@ export function ActionSatellites({
     
     setShowInteract(false);
     setTimeout(() => setFeedback(null), 1500);
-  }, [isDemo, token, caseId, orb?.id, onLogEvent]);
+  }, [isDemo, token, caseId, orbId, onLogEvent]);
   
   // Handle satellite action
   const handleAction = useCallback((type) => {

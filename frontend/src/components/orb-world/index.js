@@ -6,12 +6,28 @@
  * - Interaction Ladder + TP Overlay (3B)
  * - Case Token, Satellites, Engine Wiring (3C)
  */
-export { OrbWorld, OrbWorldDemo } from './OrbWorld';
-export { OrbRenderer, Orb, CenterDot, OrbitalRings } from './OrbRenderer';
-export { MotionEngine, RING_CONFIG, CENTRALITY_TO_RING } from './MotionEngine';
-export { TPOverlay } from './TPOverlay';
-export { TitleTooltip } from './TitleTooltip';
-export { CaseToken } from './CaseToken';
-export { ActionSatellites } from './ActionSatellites';
+import OrbWorld, { OrbWorldDemo } from './OrbWorld';
+import OrbRenderer, { Orb, CenterDot, OrbitalRings } from './OrbRenderer';
+import { MotionEngine, RING_CONFIG, CENTRALITY_TO_RING } from './MotionEngine';
+import TPOverlay from './TPOverlay';
+import TitleTooltip from './TitleTooltip';
+import CaseToken from './CaseToken';
+import ActionSatellites from './ActionSatellites';
+
+export { 
+  OrbWorld, 
+  OrbWorldDemo,
+  OrbRenderer,
+  Orb,
+  CenterDot,
+  OrbitalRings,
+  MotionEngine,
+  RING_CONFIG,
+  CENTRALITY_TO_RING,
+  TPOverlay,
+  TitleTooltip,
+  CaseToken,
+  ActionSatellites
+};
 
 export default OrbWorld;

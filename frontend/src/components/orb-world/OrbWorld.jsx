@@ -5,7 +5,7 @@
  * Phase 3B: Interaction Ladder + TP Overlay
  * Phase 3C: Case Token, Satellites, Engine Wiring
  */
-import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useMemo, useCallback, useReducer } from 'react';
 import { MotionEngine, RING_CONFIG } from './MotionEngine';
 import { OrbRenderer, CenterDot, OrbitalRings } from './OrbRenderer';
 import { TPOverlay } from './TPOverlay';
@@ -15,26 +15,41 @@ import { TitleTooltip } from './TitleTooltip';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Reducer for TP loading state to avoid setState in effects
+function tpReducer(state, action) {
+  switch (action.type) {
+    case 'LOADING':
+      return { turningPoints: [], loading: true, error: null };
+    case 'SUCCESS':
+      return { turningPoints: action.payload, loading: false, error: null };
+    case 'ERROR':
+      return { turningPoints: [], loading: false, error: action.payload };
+    case 'RESET':
+      return { turningPoints: [], loading: false, error: null };
+    default:
+      return state;
+  }
+}
+
 /**
  * Hook to load canonical turning points for an artifact
  */
 function useTurningPoints(artifactId, token) {
-  const [turningPoints, setTurningPoints] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [state, dispatch] = useReducer(tpReducer, {
+    turningPoints: [],
+    loading: false,
+    error: null
+  });
   
   useEffect(() => {
     // Skip if no artifact or token
     if (!artifactId || !token) {
-      setTurningPoints([]);
-      setLoading(false);
-      setError(null);
+      dispatch({ type: 'RESET' });
       return;
     }
     
     let cancelled = false;
-    setLoading(true);
-    setError(null);
+    dispatch({ type: 'LOADING' });
     
     // Fetch canonical equalized turning points (NOT tp_candidates)
     fetch(`${API_URL}/api/turning-points`, {
@@ -51,15 +66,12 @@ function useTurningPoints(artifactId, token) {
         if (cancelled) return;
         // Filter to only TPs for this artifact
         const artifactTPs = data.filter(tp => tp.artifact_id === artifactId);
-        setTurningPoints(artifactTPs);
-        setLoading(false);
+        dispatch({ type: 'SUCCESS', payload: artifactTPs });
       })
       .catch(err => {
         if (cancelled) return;
         console.error('Error loading turning points:', err);
-        setTurningPoints([]);
-        setLoading(false);
-        setError(err.message);
+        dispatch({ type: 'ERROR', payload: err.message });
       });
     
     return () => {
@@ -67,7 +79,7 @@ function useTurningPoints(artifactId, token) {
     };
   }, [artifactId, token]);
   
-  return { turningPoints, loading, error };
+  return state;
 }
 
 /**
@@ -128,11 +140,12 @@ export function OrbWorld({
     // Stop any existing animation
     engine.stop();
     
-    // Skip if no TPs - set orbs directly without triggering another effect
+    // Skip if no TPs
     if (!turningPoints.length) {
       engine.orbs = [];
-      handleOrbUpdate([]);
-      return;
+      // Use setTimeout to avoid sync setState in effect
+      const timeoutId = setTimeout(() => handleOrbUpdate([]), 0);
+      return () => clearTimeout(timeoutId);
     }
     
     // Initialize with turning points
@@ -428,6 +441,7 @@ export function OrbWorld({
  * Demo/standalone version with mock data
  */
 export function OrbWorldDemo({ width = 600, height = 600 }) {
+  const containerRef = useRef(null);
   const engineRef = useRef(null);
   const [orbs, setOrbs] = useState([]);
   
@@ -575,8 +589,6 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     setHighlightedOrbIds(top3);
     setTimeout(() => setHighlightedOrbIds([]), 5000);
   }, [orbs, selectedOrbId]);
-  
-  const containerRef = useRef(null);
   
   return (
     <div 

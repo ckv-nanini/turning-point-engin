@@ -24,7 +24,6 @@ export function CaseToken({
   const [linkedTpIds, setLinkedTpIds] = useState(new Set());
   const [showFeedback, setShowFeedback] = useState(null);
   const tokenRef = useRef(null);
-  const dragStartRef = useRef(null);
   
   // Default position (bottom center)
   const defaultPosition = { x: 300, y: 550 };
@@ -104,11 +103,10 @@ export function CaseToken({
     
     if (containerRef?.current) {
       const rect = containerRef.current.getBoundingClientRect();
-      dragStartRef.current = {
+      setDragPosition({
         x: clientX - rect.left,
         y: clientY - rect.top
-      };
-      setDragPosition(dragStartRef.current);
+      });
     }
   }, [containerRef]);
   
@@ -125,13 +123,10 @@ export function CaseToken({
     });
   }, [isDragging, containerRef]);
   
-  const handleDragEnd = useCallback((e) => {
+  const handleDragEnd = useCallback(() => {
     if (!isDragging) return;
     
-    const clientX = e.clientX || e.changedTouches?.[0]?.clientX;
-    const clientY = e.clientY || e.changedTouches?.[0]?.clientY;
-    
-    if (containerRef?.current && dragPosition) {
+    if (dragPosition) {
       // Check if dropped on an orb
       const orb = findOrbUnderPoint(dragPosition.x, dragPosition.y);
       if (orb) {
@@ -141,7 +136,7 @@ export function CaseToken({
     
     setIsDragging(false);
     setDragPosition(null);
-  }, [isDragging, dragPosition, containerRef, findOrbUnderPoint, createLink]);
+  }, [isDragging, dragPosition, findOrbUnderPoint, createLink]);
   
   // Add global mouse/touch listeners when dragging
   useEffect(() => {
@@ -209,7 +204,7 @@ export function CaseToken({
       </div>
       
       {/* Drag line */}
-      {isDragging && dragStartRef.current && (
+      {isDragging && (
         <svg
           className="absolute inset-0 pointer-events-none"
           style={{ zIndex: 99 }}
