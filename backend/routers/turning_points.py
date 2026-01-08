@@ -226,3 +226,41 @@ async def delete_turning_point(
     client.table("turning_points").delete().eq("id", tp_id).execute()
     
     return {"message": "Turning point deleted successfully"}
+
+
+
+# ============ Phase 4B: Expand Endpoint ============
+
+@router.post("/{tp_id}/expand", response_model=ExpandResponse)
+async def expand_turning_point(
+    tp_id: str,
+    request: ExpandRequest,
+    current_user: AuthUser = Depends(get_current_user)
+):
+    """
+    Generate expanded explanation for a Turning Point.
+    
+    Phase 4B Rules:
+    - Uses ONLY equalized TP fields + provenance chunks
+    - Does NOT generate case advice
+    - Does NOT mutate CaseState
+    - Caches expanded explanation by turning_point_id
+    
+    If case_id is provided, billing will be applied.
+    """
+    from services.expand_apply import get_expand_service
+    
+    try:
+        service = get_expand_service(current_user.access_token)
+        result = await service.expand(
+            tp_id=tp_id,
+            user_id=current_user.id,
+            case_id=request.case_id,
+            force_refresh=request.force_refresh
+        )
+        return ExpandResponse(**result)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Expand failed for {tp_id}: {e}")
+        raise HTTPException(status_code=500, detail=f"Expansion failed: {str(e)}")
