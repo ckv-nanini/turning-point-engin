@@ -14,7 +14,7 @@
  * - satellites
  * - API writes
  */
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { MotionEngine, RING_CONFIG } from './MotionEngine';
 import { OrbRenderer, CenterDot, OrbitalRings } from './OrbRenderer';
 
@@ -29,12 +29,15 @@ function useTurningPoints(artifactId, token) {
   const [error, setError] = useState(null);
   
   useEffect(() => {
+    // Skip if no artifact or token
     if (!artifactId || !token) {
-      setTurningPoints([]);
-      setLoading(false);
+      // Use functional update to avoid lint warning
+      setTurningPoints(prev => prev.length === 0 ? prev : []);
+      setLoading(prev => prev === false ? prev : false);
       return;
     }
     
+    let cancelled = false;
     setLoading(true);
     setError(null);
     
@@ -50,16 +53,22 @@ function useTurningPoints(artifactId, token) {
         return res.json();
       })
       .then(data => {
+        if (cancelled) return;
         // Filter to only TPs for this artifact
         const artifactTPs = data.filter(tp => tp.artifact_id === artifactId);
         setTurningPoints(artifactTPs);
         setLoading(false);
       })
       .catch(err => {
+        if (cancelled) return;
         console.error('Error loading turning points:', err);
         setError(err.message);
         setLoading(false);
       });
+    
+    return () => {
+      cancelled = true;
+    };
   }, [artifactId, token]);
   
   return { turningPoints, loading, error };
@@ -78,14 +87,20 @@ export function OrbWorld({
   const containerRef = useRef(null);
   const engineRef = useRef(null);
   const [orbs, setOrbs] = useState([]);
-  const [center, setCenter] = useState({ x: width / 2, y: height / 2 });
+  
+  // Compute center from dimensions
+  const center = useMemo(() => ({ 
+    x: width / 2, 
+    y: height / 2 
+  }), [width, height]);
   
   const { turningPoints, loading, error } = useTurningPoints(artifactId, token);
   
   // Initialize motion engine when TPs change
   useEffect(() => {
     if (!turningPoints.length) {
-      setOrbs([]);
+      // Use functional update
+      setOrbs(prev => prev.length === 0 ? prev : []);
       return;
     }
     
@@ -113,15 +128,12 @@ export function OrbWorld({
     };
   }, [turningPoints, center.x, center.y]);
   
-  // Update center when size changes
+  // Update engine center when dimensions change
   useEffect(() => {
-    setCenter({ x: width / 2, y: height / 2 });
-    
-    // Update engine center if it exists
     if (engineRef.current) {
-      engineRef.current.center = { x: width / 2, y: height / 2 };
+      engineRef.current.center = { x: center.x, y: center.y };
     }
-  }, [width, height]);
+  }, [center.x, center.y]);
   
   // Empty state
   if (!artifactId) {
@@ -223,10 +235,14 @@ export function OrbWorld({
 export function OrbWorldDemo({ width = 600, height = 600 }) {
   const engineRef = useRef(null);
   const [orbs, setOrbs] = useState([]);
-  const center = { x: width / 2, y: height / 2 };
   
-  // Mock turning points for demo
-  const mockTPs = [
+  const center = useMemo(() => ({ 
+    x: width / 2, 
+    y: height / 2 
+  }), [width, height]);
+  
+  // Mock turning points for demo - memoized to avoid recreation
+  const mockTPs = useMemo(() => [
     { id: 'tp-1', title: 'Core TP 1', centrality_band: 'core' },
     { id: 'tp-2', title: 'Core TP 2', centrality_band: 'core' },
     { id: 'tp-3', title: 'Primary TP 1', centrality_band: 'primary' },
@@ -239,7 +255,7 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     { id: 'tp-10', title: 'Edge TP 1', centrality_band: 'edge' },
     { id: 'tp-11', title: 'Edge TP 2', centrality_band: 'edge' },
     { id: 'tp-12', title: 'Edge TP 3', centrality_band: 'edge' },
-  ];
+  ], []);
   
   useEffect(() => {
     const engine = new MotionEngine();
@@ -253,7 +269,7 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     return () => {
       engine.stop();
     };
-  }, [center.x, center.y]);
+  }, [center.x, center.y, mockTPs]);
   
   return (
     <div 
