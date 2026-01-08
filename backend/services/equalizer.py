@@ -170,13 +170,13 @@ class Equalizer:
         normalized = {}
         
         # String fields
-        for field in ["title", "core_claim"]:
-            value = raw.get(field, "")
-            normalized[field] = str(value).strip() if value else ""
+        for str_field in ["title", "core_claim"]:
+            value = raw.get(str_field, "")
+            normalized[str_field] = str(value).strip() if value else ""
         
         # List fields
-        for field in ["mechanism_vector", "conditions", "signals", "actions", "contraindications"]:
-            value = raw.get(field, [])
+        for list_field in ["mechanism_vector", "conditions", "signals", "actions", "contraindications"]:
+            value = raw.get(list_field, [])
             if isinstance(value, str):
                 # Handle comma-separated strings
                 value = [v.strip() for v in value.split(",") if v.strip()]
@@ -184,7 +184,7 @@ class Equalizer:
                 value = [str(v).strip() for v in value if v]
             else:
                 value = []
-            normalized[field] = value
+            normalized[list_field] = value
         
         # Enum fields
         normalized["confidence_band"] = raw.get("confidence_band", "low")
@@ -222,16 +222,16 @@ class Equalizer:
             "contraindications": self.MAX_CONTRAINDICATIONS,
         }
         
-        for field, max_count in bounds.items():
-            items = data.get(field, [])
+        for field_name, max_count in bounds.items():
+            items = data.get(field_name, [])
             if len(items) > max_count:
-                self.validation_errors.append(f"{field} exceeds maximum count of {max_count}")
+                self.validation_errors.append(f"{field_name} exceeds maximum count of {max_count}")
             
             # Check individual item lengths
             for i, item in enumerate(items):
                 if len(item) > self.MAX_LIST_ITEM_LENGTH:
                     self.validation_errors.append(
-                        f"{field}[{i}] exceeds maximum length of {self.MAX_LIST_ITEM_LENGTH}"
+                        f"{field_name}[{i}] exceeds maximum length of {self.MAX_LIST_ITEM_LENGTH}"
                     )
     
     def _validate_core_claim(self, core_claim: str) -> None:
