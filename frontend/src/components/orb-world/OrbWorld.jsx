@@ -416,6 +416,19 @@ export function OrbWorld({
         }
       }}
     >
+      {/* Source selector (top-left) */}
+      {showSourceSelector && projectId && caseId && (
+        <div className="absolute top-2 left-2 z-40">
+          <SourceSelector
+            projectId={projectId}
+            caseId={caseId}
+            currentArtifactId={artifactId}
+            token={token}
+            onSourceChange={handleSourceChange}
+          />
+        </div>
+      )}
+      
       {/* Orbital rings (subtle visual guides) */}
       {showRings && (
         <OrbitalRings 
