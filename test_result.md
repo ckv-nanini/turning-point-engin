@@ -160,15 +160,18 @@ frontend:
 
   - task: "Interaction Ladder (Phase 3B)"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/src/components/orb-world/OrbRenderer.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented hover/click interactions. Desktop hover=tooltip, click=open TP. Mobile first tap=tooltip (auto-dismiss 1.8s), second tap=open TP"
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL: Hover tooltip functionality not working - tooltip does not appear on hover. Click functionality works correctly (opens overlay, shows satellites). Issue is specifically with hover tooltip display."
 
   - task: "Title Tooltip Component"
     implemented: true
