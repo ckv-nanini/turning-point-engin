@@ -281,3 +281,21 @@ agent_communication:
       
       Test URL: http://localhost:3000
       Click "Show Demo" to test with mock data
+  - agent: "testing"
+    message: |
+      TESTING COMPLETE - CRITICAL ISSUES FOUND:
+      
+      ✅ WORKING FEATURES:
+      - Orb rendering and motion (12 orbs with proper attributes)
+      - Click to open TP overlay (opens correctly)
+      - Satellite appearance (3 satellites with correct colors)
+      - Overlay deselection (click background to close)
+      - Case token visibility and dragging
+      
+      ❌ CRITICAL FAILURES:
+      1. HOVER TOOLTIP: Does not appear on hover (tooltip component exists but not triggered)
+      2. TP OVERLAY CONTENT: Only title/badges show, content sections missing (CORE CLAIM, MECHANISM VECTOR, etc.)
+      3. FEEDBACK TOASTS: No success/error toasts appear for any interactions (case token, satellites)
+      4. SUGGEST HIGHLIGHTING: Status updates but no visual orb highlighting
+      
+      ROOT CAUSE: Multiple UI feedback systems not working - tooltip display, toast notifications, and visual highlighting effects.
