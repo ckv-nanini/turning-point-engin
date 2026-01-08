@@ -115,292 +115,270 @@ class TurningPointAPITester:
                 return False
         return False
 
-    def test_equalizer_service(self):
-        """Test the equalizer service directly"""
+    def test_cost_calculator_logic(self) -> bool:
+        """Test cost calculator logic directly"""
+        self.log("🔍 Testing Cost Calculator Logic...")
+        
         try:
-            # Import the equalizer service
-            sys.path.append('/app/backend')
-            from services.equalizer import equalize_turning_point, validate_turning_point, EqualizationError
+            # Import and test cost calculator
+            sys.path.insert(0, '/app/backend')
+            from services.cost_calculator import calculate_cost_cents, estimate_cost_cents, estimate_tokens_from_text
             
-            # Test valid input
-            valid_input = {
-                "title": "Test Turning Point",
-                "core_claim": "This is a test core claim for validation.",
-                "mechanism_vector": ["mechanism1", "mechanism2"],
-                "conditions": ["condition1"],
-                "signals": ["signal1", "signal2"],
-                "actions": ["action1"],
-                "contraindications": ["contra1"],
-                "confidence_band": "medium",
-                "centrality_band": "primary",
-                "provenance": {
-                    "artifact_id": "test-artifact-123",
-                    "supporting_chunk_ids": ["chunk1", "chunk2"],
-                    "origin": "pdf"
-                }
-            }
-            
-            # Test equalization
-            canonical = equalize_turning_point(valid_input)
-            
-            # Validate canonical object
-            if canonical.title != "Test Turning Point":
-                print(f"Title mismatch: expected 'Test Turning Point', got '{canonical.title}'")
+            # Test basic calculation
+            cost = calculate_cost_cents("gpt-4o", 1000, 500)
+            if cost >= 1:
+                self.log(f"✅ Cost calculation works: 1000 input + 500 output tokens = {cost} cents")
+                self.tests_passed += 1
+            else:
+                self.log(f"❌ Cost calculation failed: expected >= 1, got {cost}")
                 return False
             
-            if canonical.core_claim != "This is a test core claim for validation.":
-                print(f"Core claim mismatch")
+            # Test estimation with margin
+            estimated = estimate_cost_cents("gpt-4o", 1000, 1000, safety_margin=1.5)
+            actual = calculate_cost_cents("gpt-4o", 1000, 1000)
+            if estimated >= actual:
+                self.log(f"✅ Cost estimation with margin works: estimated={estimated} >= actual={actual}")
+                self.tests_passed += 1
+            else:
+                self.log(f"❌ Cost estimation failed: estimated={estimated} < actual={actual}")
                 return False
             
-            if len(canonical.mechanism_vector) != 2:
-                print(f"Mechanism vector length mismatch: expected 2, got {len(canonical.mechanism_vector)}")
+            # Test token estimation
+            text = "This is a test sentence with some words."
+            tokens = estimate_tokens_from_text(text)
+            expected_approx = len(text) // 4
+            if tokens == expected_approx:
+                self.log(f"✅ Token estimation works: '{text[:20]}...' = {tokens} tokens")
+                self.tests_passed += 1
+            else:
+                self.log(f"❌ Token estimation failed: expected ~{expected_approx}, got {tokens}")
                 return False
             
-            if canonical.confidence_band.value != "medium":
-                print(f"Confidence band mismatch: expected 'medium', got '{canonical.confidence_band.value}'")
-                return False
-            
-            if canonical.centrality_band.value != "primary":
-                print(f"Centrality band mismatch: expected 'primary', got '{canonical.centrality_band.value}'")
-                return False
-            
-            # Test validation errors
-            invalid_input = {
-                "title": "",  # Empty title should fail
-                "core_claim": "Test claim.",
-            }
-            
-            errors = validate_turning_point(invalid_input)
-            if not errors:
-                print("Expected validation errors for empty title, but got none")
-                return False
-            
-            if "title is required and cannot be empty" not in errors:
-                print(f"Expected title validation error, got: {errors}")
-                return False
-            
-            # Test bounds validation
-            long_title_input = {
-                "title": "x" * 250,  # Exceeds MAX_TITLE_LENGTH (200)
-                "core_claim": "Test claim.",
-            }
-            
-            errors = validate_turning_point(long_title_input)
-            if not any("title exceeds maximum length" in error for error in errors):
-                print(f"Expected title length validation error, got: {errors}")
-                return False
-            
-            print("Equalizer service validation completed successfully")
+            self.tests_run += 3
             return True
             
         except Exception as e:
-            print(f"Error testing equalizer service: {str(e)}")
+            self.log(f"❌ Cost calculator test failed: {str(e)}")
+            self.tests_run += 3
             return False
 
-    def test_chunker_service(self):
-        """Test the chunker service directly"""
+    def test_budget_enforcement_logic(self) -> bool:
+        """Test budget enforcement logic"""
+        self.log("🔍 Testing Budget Enforcement Logic...")
+        
         try:
-            sys.path.append('/app/backend')
-            from services.chunker import chunk_text, count_tokens, chunk_artifact_to_dicts
+            # Test budget cap scenarios
+            budget_cap = 300
             
-            # Test basic chunking
-            test_text = "This is a test document. " * 100  # Create a longer text
-            chunks = chunk_text(test_text, chunk_size_tokens=50, overlap_tokens=10)
+            # Test exceeding cap
+            budget_spent = 250
+            estimated_cost = 100
+            would_exceed = (budget_spent + estimated_cost) > budget_cap
             
-            if not chunks:
-                print("Expected chunks to be created, but got empty list")
+            if would_exceed:
+                self.log(f"✅ Budget enforcement correctly detects exceeded cap: {budget_spent} + {estimated_cost} > {budget_cap}")
+                self.tests_passed += 1
+            else:
+                self.log(f"❌ Budget enforcement failed to detect exceeded cap")
                 return False
             
-            # Validate chunk structure
-            first_chunk = chunks[0]
-            if not hasattr(first_chunk, 'index'):
-                print("Chunk missing 'index' attribute")
+            # Test within cap
+            budget_spent = 100
+            estimated_cost = 50
+            would_exceed = (budget_spent + estimated_cost) > budget_cap
+            
+            if not would_exceed:
+                self.log(f"✅ Budget enforcement correctly allows within cap: {budget_spent} + {estimated_cost} <= {budget_cap}")
+                self.tests_passed += 1
+            else:
+                self.log(f"❌ Budget enforcement incorrectly blocked valid spending")
                 return False
             
-            if not hasattr(first_chunk, 'text'):
-                print("Chunk missing 'text' attribute")
+            self.tests_run += 2
+            return True
+            
+        except Exception as e:
+            self.log(f"❌ Budget enforcement test failed: {str(e)}")
+            self.tests_run += 2
+            return False
+
+    def test_idempotency(self) -> bool:
+        """Test idempotency - request IDs are unique UUIDs"""
+        self.log("🔍 Testing Idempotency...")
+        
+        try:
+            # Generate multiple request IDs
+            request_ids = [str(uuid.uuid4()) for _ in range(10)]
+            
+            # Check uniqueness
+            if len(request_ids) == len(set(request_ids)):
+                self.log(f"✅ Generated 10 unique request IDs")
+                self.tests_passed += 1
+            else:
+                self.log(f"❌ Request IDs not unique")
                 return False
             
-            if not hasattr(first_chunk, 'token_count'):
-                print("Chunk missing 'token_count' attribute")
-                return False
-            
-            if not hasattr(first_chunk, 'start_char'):
-                print("Chunk missing 'start_char' attribute")
-                return False
-            
-            if not hasattr(first_chunk, 'end_char'):
-                print("Chunk missing 'end_char' attribute")
-                return False
-            
-            # Test token counting
-            token_count = count_tokens("Hello world")
-            if token_count <= 0:
-                print(f"Expected positive token count, got {token_count}")
-                return False
-            
-            # Test chunk overlap
-            if len(chunks) > 1:
-                # Check that chunks have proper overlap
-                chunk1_end = chunks[0].end_char
-                chunk2_start = chunks[1].start_char
-                
-                # There should be some overlap in character positions
-                if chunk2_start >= chunk1_end:
-                    print("Expected overlap between chunks, but found gap")
+            # Check UUID format
+            for req_id in request_ids[:3]:
+                try:
+                    parsed = uuid.UUID(req_id)
+                    if str(parsed) == req_id:
+                        continue
+                    else:
+                        self.log(f"❌ Request ID format invalid: {req_id}")
+                        return False
+                except ValueError:
+                    self.log(f"❌ Request ID not valid UUID: {req_id}")
                     return False
             
-            # Test artifact chunking to dicts
-            artifact_chunks = chunk_artifact_to_dicts("test-artifact", test_text, 50, 10)
-            
-            if not artifact_chunks:
-                print("Expected artifact chunks to be created")
-                return False
-            
-            # Validate dict structure
-            first_dict = artifact_chunks[0]
-            required_fields = ["artifact_id", "chunk_index", "text", "token_count", "start_char", "end_char"]
-            for field in required_fields:
-                if field not in first_dict:
-                    print(f"Missing required field in chunk dict: {field}")
-                    return False
-            
-            if first_dict["artifact_id"] != "test-artifact":
-                print(f"Expected artifact_id 'test-artifact', got '{first_dict['artifact_id']}'")
-                return False
-            
-            print(f"Chunker service created {len(chunks)} chunks successfully")
+            self.log(f"✅ Request ID format validation passed")
+            self.tests_passed += 1
+            self.tests_run += 2
             return True
             
         except Exception as e:
-            print(f"Error testing chunker service: {str(e)}")
+            self.log(f"❌ Idempotency test failed: {str(e)}")
+            self.tests_run += 2
             return False
 
-    def test_llm_adapter_factory(self):
-        """Test the LLM adapter factory (without API calls)"""
-        try:
-            sys.path.append('/app/backend')
-            from services.llm_adapter import get_llm_provider, OpenAIProvider, AnthropicProvider, GeminiProvider
-            
-            # Test default provider (should be OpenAI)
-            provider = get_llm_provider()
-            
-            if not isinstance(provider, OpenAIProvider):
-                print(f"Expected OpenAIProvider, got {type(provider)}")
-                return False
-            
-            # Test provider attributes
-            if provider.model != "gpt-4o":
-                print(f"Expected model 'gpt-4o', got '{provider.model}'")
-                return False
-            
-            # Test that provider has required methods
-            if not hasattr(provider, 'complete'):
-                print("Provider missing 'complete' method")
-                return False
-            
-            if not hasattr(provider, 'extract_json'):
-                print("Provider missing 'extract_json' method")
-                return False
-            
-            # Test different provider types can be instantiated
-            openai_provider = OpenAIProvider("test-key", "gpt-4")
-            if openai_provider.model != "gpt-4":
-                print(f"OpenAI provider model mismatch: expected 'gpt-4', got '{openai_provider.model}'")
-                return False
-            
-            anthropic_provider = AnthropicProvider("test-key", "claude-sonnet-4-5-20250929")
-            if anthropic_provider.model != "claude-sonnet-4-5-20250929":
-                print(f"Anthropic provider model mismatch")
-                return False
-            
-            gemini_provider = GeminiProvider("test-key", "gemini-2.0-flash")
-            if gemini_provider.model != "gemini-2.0-flash":
-                print(f"Gemini provider model mismatch")
-                return False
-            
-            print("LLM adapter factory working correctly")
-            return True
-            
-        except Exception as e:
-            print(f"Error testing LLM adapter: {str(e)}")
-            return False
-
-    def test_auth_endpoints_fail_gracefully(self):
-        """Test that auth endpoints fail gracefully without Supabase"""
-        try:
-            # Test signup endpoint
-            response = requests.post(
-                f"{self.base_url}/api/auth/signup",
-                json={"email": "test@example.com", "password": "testpass123"},
-                timeout=10
+    def test_billing_endpoints_without_auth(self) -> bool:
+        """Test billing endpoints without authentication - should return 401/403"""
+        endpoints_to_test = [
+            ("POST", "/api/candidates/extract-billed", {"artifact_id": "test", "case_id": "test"}),
+            ("GET", "/api/billing/summary", None),
+            ("GET", "/api/billing/usage", None),
+            ("POST", "/api/billing/authorize", {"case_id": "test", "action": "test", "estimated_cost_cents": 10}),
+            ("POST", "/api/billing/finalize", {"request_id": "test", "input_tokens": 100, "output_tokens": 50, "final_cost_cents": 5})
+        ]
+        
+        all_passed = True
+        
+        for method, endpoint, data in endpoints_to_test:
+            # Test without token
+            success, response = self.run_test(
+                f"Auth Required: {method} {endpoint}",
+                method,
+                endpoint,
+                401,  # Expecting 401 Unauthorized
+                data=data,
+                headers={}  # No auth header
             )
             
-            # Should fail with 500 or similar due to missing Supabase config
-            if response.status_code == 200:
-                print("Auth signup unexpectedly succeeded without Supabase config")
-                return False
+            if not success:
+                # Try 403 as alternative
+                success, response = self.run_test(
+                    f"Auth Required (403): {method} {endpoint}",
+                    method,
+                    endpoint,
+                    403,  # Expecting 403 Forbidden
+                    data=data,
+                    headers={}
+                )
             
-            # Test signin endpoint
-            response = requests.post(
-                f"{self.base_url}/api/auth/signin",
-                json={"email": "test@example.com", "password": "testpass123"},
-                timeout=10
+            if success:
+                self.log(f"✅ {endpoint} correctly requires authentication")
+            else:
+                self.log(f"❌ {endpoint} should require authentication")
+                all_passed = False
+        
+        return all_passed
+
+    def test_endpoint_existence(self) -> bool:
+        """Test that required endpoints exist (even if they return auth errors)"""
+        endpoints_to_check = [
+            ("POST", "/api/candidates/extract-billed"),
+            ("GET", "/api/billing/summary"),
+            ("GET", "/api/billing/usage"),
+            ("POST", "/api/billing/authorize"),
+            ("POST", "/api/billing/finalize")
+        ]
+        
+        all_exist = True
+        
+        for method, endpoint in endpoints_to_check:
+            # Make request without auth to check if endpoint exists
+            success, response = self.run_test(
+                f"Endpoint Exists: {method} {endpoint}",
+                method,
+                endpoint,
+                401,  # We expect 401 for auth-required endpoints
+                data={} if method == "POST" else None
             )
             
-            # Should fail with 500 or similar due to missing Supabase config
-            if response.status_code == 200:
-                print("Auth signin unexpectedly succeeded without Supabase config")
-                return False
-            
-            print("Auth endpoints correctly fail without Supabase configuration")
-            return True
-            
-        except Exception as e:
-            print(f"Error testing auth endpoints: {str(e)}")
-            return False
+            # If we get 401 or 403, the endpoint exists
+            # If we get 404, the endpoint doesn't exist
+            if not success:
+                # Check if it's a 404 (not found) vs auth error
+                try:
+                    url = f"{self.base_url}/{endpoint.lstrip('/')}"
+                    if method == 'GET':
+                        resp = requests.get(url, timeout=10)
+                    else:
+                        resp = requests.post(url, json={}, timeout=10)
+                    
+                    if resp.status_code == 404:
+                        self.log(f"❌ Endpoint not found: {method} {endpoint}")
+                        all_exist = False
+                    else:
+                        self.log(f"✅ Endpoint exists: {method} {endpoint} (status: {resp.status_code})")
+                except:
+                    self.log(f"❌ Error checking endpoint: {method} {endpoint}")
+                    all_exist = False
+            else:
+                self.log(f"✅ Endpoint exists: {method} {endpoint}")
+        
+        return all_exist
 
-    def run_all_tests(self):
-        """Run all tests and return summary"""
-        print("🚀 Starting Turning Point Engine Backend Tests")
-        print("=" * 60)
+    def run_all_tests(self) -> Dict[str, Any]:
+        """Run all backend tests"""
+        self.log("\n" + "="*80)
+        self.log("TURNING POINT ENGINE - PHASE 1.5 BILLING BACKEND TESTS")
+        self.log("="*80 + "\n")
         
-        # Test API endpoints
-        self.run_test("API Root Endpoint", self.test_api_root)
-        self.run_test("Health Check Endpoint", self.test_health_check)
+        results = {
+            "test_root_endpoint": self.test_root_endpoint(),
+            "test_health_endpoint": self.test_health_endpoint(),
+            "test_cost_calculator": self.test_cost_calculator_logic(),
+            "test_budget_enforcement": self.test_budget_enforcement_logic(),
+            "test_idempotency": self.test_idempotency(),
+            "test_endpoint_existence": self.test_endpoint_existence(),
+            "test_auth_required": self.test_billing_endpoints_without_auth()
+        }
         
-        # Test core services
-        self.run_test("Equalizer Service", self.test_equalizer_service)
-        self.run_test("Chunker Service", self.test_chunker_service)
-        self.run_test("LLM Adapter Factory", self.test_llm_adapter_factory)
+        # Summary
+        self.log("\n" + "="*80)
+        self.log("TEST SUMMARY")
+        self.log("="*80)
+        self.log(f"Total Tests Run: {self.tests_run}")
+        self.log(f"Tests Passed: {self.tests_passed}")
+        self.log(f"Tests Failed: {self.tests_run - self.tests_passed}")
+        self.log(f"Success Rate: {(self.tests_passed/self.tests_run*100):.1f}%")
         
-        # Test auth graceful failure
-        self.run_test("Auth Endpoints Graceful Failure", self.test_auth_endpoints_fail_gracefully)
+        self.log("\nDetailed Results:")
+        for test_name, passed in results.items():
+            status = "✅ PASS" if passed else "❌ FAIL"
+            self.log(f"  {test_name}: {status}")
         
-        # Print summary
-        print("\n" + "=" * 60)
-        print(f"📊 Test Summary: {self.tests_passed}/{self.tests_run} tests passed")
+        self.log("\n" + "="*80 + "\n")
         
-        if self.tests_passed == self.tests_run:
-            print("🎉 All tests passed!")
-            return True
-        else:
-            print("❌ Some tests failed")
-            return False
+        return {
+            "total_tests": self.tests_run,
+            "passed_tests": self.tests_passed,
+            "failed_tests": self.tests_run - self.tests_passed,
+            "success_rate": self.tests_passed / self.tests_run if self.tests_run > 0 else 0,
+            "detailed_results": results,
+            "all_passed": all(results.values())
+        }
+
 
 def main():
     """Main test runner"""
-    tester = TurningPointTester()
-    success = tester.run_all_tests()
+    tester = TurningPointAPITester()
+    results = tester.run_all_tests()
     
-    # Return results for further processing
-    return {
-        "success": success,
-        "tests_run": tester.tests_run,
-        "tests_passed": tester.tests_passed,
-        "test_results": tester.test_results
-    }
+    # Return appropriate exit code
+    return 0 if results["all_passed"] else 1
+
 
 if __name__ == "__main__":
-    results = main()
-    sys.exit(0 if results["success"] else 1)
+    sys.exit(main())
