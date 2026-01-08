@@ -382,3 +382,46 @@ class FinalizeUsageResponse(BaseModel):
     remaining: int = 0
     error: Optional[str] = None
 
+
+
+
+# ============ Phase 4B: Expand + Apply Schemas ============
+
+class ExpandRequest(BaseModel):
+    """Request to expand a Turning Point explanation"""
+    case_id: Optional[str] = None  # Optional for billing
+    force_refresh: bool = False  # Bypass cache
+
+
+class ExpandResponse(BaseModel):
+    """Expanded explanation for a Turning Point"""
+    explanation: str
+    key_insights: List[str] = []
+    provenance_summary: str
+    metadata: Dict[str, Any]
+    cached: bool = False
+    usage: Optional[Dict[str, Any]] = None
+
+
+class ApplyRequest(BaseModel):
+    """Request to Apply a Turning Point to a Case"""
+    turning_point_id: str
+    artifact_id: str
+    user_text: str = Field(min_length=1, max_length=2000)
+
+
+class ApplyResponse(BaseModel):
+    """Result of applying a Turning Point to a Case"""
+    actionable_advice: str
+    restructured_case: str
+    conclusion_snapshot: List[str]
+    thread_id: str
+    metadata: Dict[str, Any]
+    usage: Optional[Dict[str, Any]] = None
+
+
+class LinkCheckResponse(BaseModel):
+    """Response for checking Case→TP link status"""
+    linked: bool
+    thread_id: Optional[str] = None
+    message: str
