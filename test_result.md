@@ -190,15 +190,18 @@ frontend:
 
   - task: "TP Overlay Panel (Phase 3B)"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/src/components/orb-world/TPOverlay.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Shows equalized TP fields: title, confidence_band, centrality_band, core_claim, mechanism_vector, conditions, signals, actions, contraindications. Expand button is stub (Phase 4)"
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL: Overlay opens correctly with title and badges, but content sections (CORE CLAIM, MECHANISM VECTOR, CONDITIONS, SIGNALS, ACTIONS) are not displaying. Only title, badges, and expand button are visible. Content rendering issue."
 
   - task: "Case Token (Phase 3C)"
     implemented: true
