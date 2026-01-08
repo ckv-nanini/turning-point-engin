@@ -196,6 +196,9 @@ class CaseResponse(BaseModel):
     description: Optional[str] = None
     state_summary: Optional[str] = None
     state_structured: Optional[Dict[str, Any]] = None
+    budget_cap_cents: int = 300
+    budget_spent_cents: int = 0
+    budget_status: str = "active"
     created_at: str
     updated_at: str
 
