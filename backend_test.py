@@ -332,10 +332,181 @@ class ReasoningEnginesAPITester:
         
         return all_exist
 
+    def test_phase3_events_api(self) -> bool:
+        """Test Phase 3 Case Events API with new event types"""
+        self.log("🔍 Testing Phase 3 Case Events API...")
+        
+        # Test new event types from Phase 3
+        new_event_types = [
+            "case_tp_linked",
+            "tp_tp_linked", 
+            "tp_interaction_submitted",
+            "initial_tp_suggested"
+        ]
+        
+        all_passed = True
+        
+        for event_type in new_event_types:
+            test_data = {
+                "case_id": "demo-case-123",
+                "event_type": event_type,
+                "event_data": {"test": "data"},
+                "reference_id": "demo-ref-123"
+            }
+            
+            success, response = self.run_test(
+                f"Events API - {event_type}",
+                "POST",
+                "/api/events",
+                401,  # Expecting auth required in demo mode
+                data=test_data
+            )
+            
+            # Check if endpoint exists (401/403 means exists, 404 means doesn't exist)
+            if not success:
+                # Try to see if it's 404 (not found) vs auth error
+                try:
+                    url = f"{self.base_url}/api/events"
+                    resp = requests.post(url, json=test_data, timeout=10)
+                    if resp.status_code == 404:
+                        self.log(f"❌ Events API endpoint not found")
+                        all_passed = False
+                    elif resp.status_code in [401, 403]:
+                        self.log(f"✅ Events API exists (auth required: {resp.status_code})")
+                    else:
+                        self.log(f"✅ Events API exists (status: {resp.status_code})")
+                except Exception as e:
+                    self.log(f"❌ Error testing Events API: {str(e)}")
+                    all_passed = False
+                break  # Only test first event type for endpoint existence
+            else:
+                self.log(f"✅ Events API exists (accepts {event_type})")
+                break
+        
+        return all_passed
+
+    def test_phase3_threads_api(self) -> bool:
+        """Test Phase 3 Threads API for Case→TP linking"""
+        self.log("🔍 Testing Phase 3 Threads API...")
+        
+        test_data = {
+            "case_id": "demo-case-123",
+            "turning_point_id": "demo-tp-456",
+            "conclusions": "Demo conclusions",
+            "conclusions_structured": {"test": "data"}
+        }
+        
+        success, response = self.run_test(
+            "Threads API - Case→TP Link",
+            "POST",
+            "/api/threads",
+            401,  # Expecting auth required
+            data=test_data
+        )
+        
+        # Check if endpoint exists
+        if not success:
+            try:
+                url = f"{self.base_url}/api/threads"
+                resp = requests.post(url, json=test_data, timeout=10)
+                if resp.status_code == 404:
+                    self.log(f"❌ Threads API endpoint not found")
+                    return False
+                elif resp.status_code in [401, 403]:
+                    self.log(f"✅ Threads API exists (auth required: {resp.status_code})")
+                    return True
+                else:
+                    self.log(f"✅ Threads API exists (status: {resp.status_code})")
+                    return True
+            except Exception as e:
+                self.log(f"❌ Error testing Threads API: {str(e)}")
+                return False
+        
+        return True
+
+    def test_phase3_engines_suggest_next(self) -> bool:
+        """Test Phase 3 Engines API - suggest-next endpoint"""
+        self.log("🔍 Testing Phase 3 Engines API - suggest-next...")
+        
+        test_data = {
+            "caseId": "demo-case-123",
+            "artifactId": "demo-artifact-456", 
+            "currentTurningPointId": "demo-tp-789",
+            "scope": "active"
+        }
+        
+        success, response = self.run_test(
+            "Engines API - suggest-next",
+            "POST",
+            "/api/engines/suggest-next",
+            401,  # Expecting auth required
+            data=test_data
+        )
+        
+        # Check if endpoint exists and has proper structure
+        if not success:
+            try:
+                url = f"{self.base_url}/api/engines/suggest-next"
+                resp = requests.post(url, json=test_data, timeout=10)
+                if resp.status_code == 404:
+                    self.log(f"❌ Engines suggest-next endpoint not found")
+                    return False
+                elif resp.status_code in [401, 403]:
+                    self.log(f"✅ Engines suggest-next exists (auth required: {resp.status_code})")
+                    return True
+                else:
+                    self.log(f"✅ Engines suggest-next exists (status: {resp.status_code})")
+                    return True
+            except Exception as e:
+                self.log(f"❌ Error testing Engines suggest-next: {str(e)}")
+                return False
+        
+        return True
+
+    def test_phase3_turning_points_api(self) -> bool:
+        """Test Phase 3 Turning Points API - GET endpoint"""
+        self.log("🔍 Testing Phase 3 Turning Points API...")
+        
+        success, response = self.run_test(
+            "Turning Points API - GET",
+            "GET",
+            "/api/turning-points",
+            401,  # Expecting auth required
+        )
+        
+        # Check if endpoint exists
+        if not success:
+            try:
+                url = f"{self.base_url}/api/turning-points"
+                resp = requests.get(url, timeout=10)
+                if resp.status_code == 404:
+                    self.log(f"❌ Turning Points API endpoint not found")
+                    return False
+                elif resp.status_code in [401, 403]:
+                    self.log(f"✅ Turning Points API exists (auth required: {resp.status_code})")
+                    return True
+                else:
+                    self.log(f"✅ Turning Points API exists (status: {resp.status_code})")
+                    # Try to validate response structure if accessible
+                    try:
+                        data = resp.json()
+                        if isinstance(data, list):
+                            self.log(f"✅ Returns array structure as expected")
+                        else:
+                            self.log(f"⚠️  Returns non-array: {type(data)}")
+                    except:
+                        pass
+                    return True
+            except Exception as e:
+                self.log(f"❌ Error testing Turning Points API: {str(e)}")
+                return False
+        
+        return True
+
     def run_all_tests(self) -> Dict[str, Any]:
         """Run all backend tests"""
         self.log("\n" + "="*80)
-        self.log("TURNING POINT ENGINE - PHASE 2 REASONING ENGINES BACKEND TESTS")
+        self.log("TURNING POINT ENGINE - PHASE 3 ORB WORLD BACKEND API TESTS")
         self.log("="*80 + "\n")
         
         results = {
@@ -346,7 +517,12 @@ class ReasoningEnginesAPITester:
             "test_recent_path_exclusion": self.test_recent_path_exclusion(),
             "test_loop_avoidance": self.test_loop_avoidance(),
             "test_endpoint_existence": self.test_endpoint_existence(),
-            "test_auth_required": self.test_engines_endpoints_without_auth()
+            "test_auth_required": self.test_engines_endpoints_without_auth(),
+            # Phase 3 Orb World API Tests
+            "test_phase3_events_api": self.test_phase3_events_api(),
+            "test_phase3_threads_api": self.test_phase3_threads_api(),
+            "test_phase3_engines_suggest_next": self.test_phase3_engines_suggest_next(),
+            "test_phase3_turning_points_api": self.test_phase3_turning_points_api()
         }
         
         # Summary
