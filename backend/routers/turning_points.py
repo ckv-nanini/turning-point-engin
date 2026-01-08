@@ -140,6 +140,7 @@ async def create_turning_point(
     tp_data = canonical.to_dict()
     tp_data["id"] = str(uuid.uuid4())
     tp_data["user_id"] = current_user.id
+    tp_data["artifact_id"] = data.artifact_id  # Link to source artifact
     tp_data["equalized_at"] = now
     tp_data["created_at"] = now
     tp_data["updated_at"] = now
