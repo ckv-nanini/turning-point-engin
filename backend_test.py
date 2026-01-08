@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
 """
-Backend Testing for Turning Point Engine - Phase 1
-Tests core services and API endpoints that don't require Supabase auth
+Backend API Testing for Phase 1.5 Billing System
+Tests all billing endpoints and cost calculation logic
 """
 import requests
 import sys
 import json
-import logging
+import uuid
 from datetime import datetime
-from typing import Dict, List, Any
+from typing import Dict, Any, Optional
 
-# Setup logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-class TurningPointTester:
+class TurningPointAPITester:
     def __init__(self, base_url="https://turning-point-engine.preview.emergentagent.com"):
         self.base_url = base_url
         self.tests_run = 0
