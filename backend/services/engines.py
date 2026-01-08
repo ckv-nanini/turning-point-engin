@@ -229,9 +229,6 @@ class ReasoningEngines:
             ranking_trace=ranking_trace,
             artifact_id=artifact_id
         )
-        }).execute()
-        
-        return run_id
     
     def _log_case_event(
         self,
