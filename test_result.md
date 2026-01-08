@@ -312,12 +312,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Interaction Ladder (Phase 3B)"
-    - "TP Overlay Panel (Phase 3B)"
-    - "Case Token (Phase 3C)"
-    - "Action Satellites (Phase 3C)"
+    - "Bottom Sheet UI (Phase 4A)"
   stuck_tasks: []
-  test_all: true
+  test_all: false
   test_priority: "high_first"
 
 agent_communication:
