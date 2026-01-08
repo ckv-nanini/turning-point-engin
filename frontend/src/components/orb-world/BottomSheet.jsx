@@ -297,15 +297,76 @@ export function BottomSheet({
     }
   }, [isDragging, handleDragMove, handleDragEnd]);
   
-  // Handle expand button click
-  const handleExpand = useCallback(() => {
+  // Handle expand button click (Phase 4B)
+  const handleExpand = useCallback(async () => {
     if (state === SHEET_STATE.PEEK) {
       onStateChange(SHEET_STATE.EXPANDED);
-    } else {
-      // Stub for Phase 4B - LLM expansion
-      console.log('[BottomSheet] Expand clicked - Phase 4B feature (LLM generation)');
+      return;
     }
-  }, [state, onStateChange]);
+    
+    // Already expanded - trigger LLM expansion
+    if (expandedContent) {
+      // Already have expansion, do nothing
+      return;
+    }
+    
+    if (isDemo) {
+      // Demo mode - simulate expansion
+      setIsExpanding(true);
+      setTimeout(() => {
+        setExpandedContent({
+          explanation: "This Turning Point represents a fundamental decision-making junction where core assumptions must be validated before proceeding. The mechanism relies on causal reasoning and pattern recognition to identify when foundational beliefs may be invalidating subsequent analysis.\n\nThe conditions specified - data availability and stable context - highlight the prerequisites for proper application. When these conditions aren't met, the Turning Point's guidance becomes less reliable.",
+          key_insights: [
+            "Validates foundational assumptions early",
+            "Requires both data access and contextual stability",
+            "Pattern recognition informs decision timing"
+          ],
+          provenance_summary: "Based on source document analysis"
+        });
+        setIsExpanding(false);
+      }, 1500);
+      return;
+    }
+    
+    if (!tp?.id || !token) {
+      setExpandError('Setup required');
+      return;
+    }
+    
+    setIsExpanding(true);
+    setExpandError(null);
+    
+    try {
+      const response = await fetch(`${API_URL}/api/turning-points/${tp.id}/expand`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          case_id: caseId,
+          force_refresh: false
+        })
+      });
+      
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.detail || 'Expansion failed');
+      }
+      
+      const data = await response.json();
+      setExpandedContent(data);
+    } catch (err) {
+      setExpandError(err.message);
+    } finally {
+      setIsExpanding(false);
+    }
+  }, [state, onStateChange, expandedContent, isDemo, tp?.id, token, caseId]);
+  
+  // Handle Apply button click
+  const handleApplyClick = useCallback(() => {
+    setShowApplyPanel(true);
+  }, []);
   
   // Don't render if hidden
   if (state === SHEET_STATE.HIDDEN) {
