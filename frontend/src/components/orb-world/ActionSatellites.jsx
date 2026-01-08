@@ -192,7 +192,7 @@ export function ActionSatellites({
       const dx = x - o.position.x;
       const dy = y - o.position.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
-      if (distance < 20) {
+      if (distance < 40) { // Hit radius (larger for easier targeting)
         return o;
       }
     }
