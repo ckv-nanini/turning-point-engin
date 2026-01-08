@@ -793,12 +793,17 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         isDemo={true}
       />
       
-      {/* Bottom Sheet (Phase 4A) */}
+      {/* Bottom Sheet (Phase 4A/4B) */}
       <BottomSheet
         tp={selectedOrb?.tp}
+        caseId="demo-case"
+        artifactId={currentArtifactId}
+        token={null}
         state={sheetState}
         onStateChange={handleSheetStateChange}
         onClose={handleDeselect}
+        onApplyComplete={() => {}}
+        isDemo={true}
       />
       
       <div className="absolute bottom-2 left-2 text-xs text-zinc-600 z-30">
