@@ -506,16 +506,16 @@ export function OrbWorld({
         />
       )}
       
-      {/* TP Overlay panel */}
-      {selectedOrb && (
-        <TPOverlay
-          tp={selectedOrb.tp}
-          onClose={handleDeselect}
-        />
-      )}
+      {/* Bottom Sheet (Phase 4A - replaces TP Overlay) */}
+      <BottomSheet
+        tp={selectedOrb?.tp}
+        state={sheetState}
+        onStateChange={handleSheetStateChange}
+        onClose={handleDeselect}
+      />
       
       {/* Stats overlay (development) */}
-      <div className="absolute bottom-2 left-2 text-xs text-zinc-600">
+      <div className="absolute bottom-2 left-2 text-xs text-zinc-600 z-30">
         {orbs.length} TPs · {Object.keys(RING_CONFIG).map(r => 
           `${r}: ${orbs.filter(o => o.ring === r).length}`
         ).join(' · ')}
