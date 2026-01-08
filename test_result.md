@@ -217,6 +217,9 @@ frontend:
       - working: true
         agent: "main"
         comment: "Shows equalized TP fields: title, confidence_band, centrality_band, core_claim, mechanism_vector, conditions, signals, actions, contraindications. Expand button is stub (Phase 4)"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: TP overlay working perfectly. Shows complete content with title, 2 badges (confidence/centrality), and 6 content sections (core_claim, mechanism_vector, conditions, signals, actions, contraindications). All equalized TP fields displayed correctly."
 
   - task: "Case Token (Phase 3C)"
     implemented: true
