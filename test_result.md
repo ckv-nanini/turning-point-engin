@@ -175,15 +175,18 @@ frontend:
 
   - task: "Title Tooltip Component"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/src/components/orb-world/TitleTooltip.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "New component showing TP title on hover/first-tap with arrow pointing to orb"
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL: Tooltip component exists but does not display on hover. The hover event handling in OrbRenderer may not be triggering the tooltip state correctly."
 
   - task: "TP Overlay Panel (Phase 3B)"
     implemented: true
