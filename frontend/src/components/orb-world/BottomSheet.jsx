@@ -432,8 +432,30 @@ export function BottomSheet({
         
         {/* Content */}
         <div className="overflow-y-auto" style={{ maxHeight: 'calc(100% - 80px)' }}>
-          <TPContent tp={tp} state={state} />
+          {showApplyPanel ? (
+            <ApplyPanel
+              tp={tp}
+              caseId={caseId}
+              artifactId={artifactId}
+              token={token}
+              onClose={() => setShowApplyPanel(false)}
+              onApplyComplete={(result) => {
+                setShowApplyPanel(false);
+                if (onApplyComplete) onApplyComplete(result);
+              }}
+              isDemo={isDemo}
+            />
+          ) : (
+            <TPContent tp={tp} state={state} expandedContent={expandedContent} />
+          )}
         </div>
+        
+        {/* Error message */}
+        {expandError && (
+          <div className="absolute bottom-16 left-3 right-3 p-2 bg-red-900/30 border border-red-700/50 rounded text-xs text-red-400">
+            {expandError}
+          </div>
+        )}
         
         {/* Footer with Expand button */}
         <div className="absolute bottom-0 left-0 right-0 p-3 bg-zinc-900 border-t border-zinc-800">
