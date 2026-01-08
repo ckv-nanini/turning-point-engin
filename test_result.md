@@ -190,6 +190,9 @@ frontend:
       - working: true
         agent: "main"
         comment: "Desktop hover=tooltip, click=open TP. Mobile first tap=tooltip (auto-dismiss 1.8s), second tap=open TP"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: Click to select working perfectly. Opens TP overlay with complete content. Hover tooltip working and shows TP titles. All interaction states functional."
 
   - task: "Title Tooltip Component"
     implemented: true
