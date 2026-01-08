@@ -192,14 +192,32 @@ function TPContent({ tp, state, expandedContent }) {
  */
 export function BottomSheet({
   tp,
+  caseId,
+  artifactId,
+  token,
   state = SHEET_STATE.HIDDEN,
   onStateChange,
-  onClose
+  onClose,
+  onApplyComplete,
+  isDemo = false
 }) {
   const sheetRef = useRef(null);
   const dragStartRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
+  
+  // Phase 4B: Expand + Apply state
+  const [expandedContent, setExpandedContent] = useState(null);
+  const [isExpanding, setIsExpanding] = useState(false);
+  const [expandError, setExpandError] = useState(null);
+  const [showApplyPanel, setShowApplyPanel] = useState(false);
+  
+  // Reset expanded content when TP changes
+  useEffect(() => {
+    setExpandedContent(null);
+    setExpandError(null);
+    setShowApplyPanel(false);
+  }, [tp?.id]);
   
   // Calculate current height based on state
   const getHeight = useCallback(() => {
