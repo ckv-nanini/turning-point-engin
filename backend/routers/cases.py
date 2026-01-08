@@ -1,16 +1,22 @@
 """
 Cases router
 Manage reasoning contexts and case state
+Phase 4B: Apply endpoint (permission-gated)
 """
 from fastapi import APIRouter, HTTPException, Depends, Query
 from typing import List
 from datetime import datetime, timezone
 import uuid
+import logging
 
-from models.schemas import CaseCreate, CaseUpdate, CaseResponse, EventType
+from models.schemas import (
+    CaseCreate, CaseUpdate, CaseResponse, EventType,
+    ApplyRequest, ApplyResponse, LinkCheckResponse
+)
 from services.auth import get_current_user, AuthUser
 from services.supabase_client import get_admin_client
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/cases", tags=["Cases"])
 
 
