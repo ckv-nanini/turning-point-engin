@@ -96,6 +96,7 @@ export function CaseToken({
   // Mouse/touch handlers
   const handleDragStart = useCallback((e) => {
     e.preventDefault();
+    console.log('[CaseToken] Drag started');
     setIsDragging(true);
     
     const clientX = e.clientX || e.touches?.[0]?.clientX;
@@ -103,10 +104,12 @@ export function CaseToken({
     
     if (containerRef?.current) {
       const rect = containerRef.current.getBoundingClientRect();
-      setDragPosition({
+      const pos = {
         x: clientX - rect.left,
         y: clientY - rect.top
-      });
+      };
+      console.log('[CaseToken] Drag position:', pos);
+      setDragPosition(pos);
     }
   }, [containerRef]);
   
@@ -124,11 +127,13 @@ export function CaseToken({
   }, [isDragging, containerRef]);
   
   const handleDragEnd = useCallback(() => {
+    console.log('[CaseToken] Drag end, isDragging:', isDragging, 'dragPosition:', dragPosition);
     if (!isDragging) return;
     
     if (dragPosition) {
       // Check if dropped on an orb
       const orb = findOrbUnderPoint(dragPosition.x, dragPosition.y);
+      console.log('[CaseToken] Found orb:', orb?.id);
       if (orb) {
         createLink(orb.id);
       }
