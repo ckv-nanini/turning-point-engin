@@ -232,6 +232,9 @@ frontend:
       - working: true
         agent: "main"
         comment: "Draggable case token at bottom. Drag-drop onto TP creates Case->TP link via /api/threads. Prevents duplicates. Shows feedback toast. Hit radius 80px for moving orbs."
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: Case token working perfectly. Orange cube labeled 'Demo' visible at bottom. Drag functionality working with proper hit radius. Token can be dragged to orbs for linking."
 
   - task: "Action Satellites (Phase 3C)"
     implemented: true
