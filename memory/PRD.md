@@ -85,7 +85,14 @@ Build the foundational backend and data model for Turning Point Engine:
   - Interact ball (cyan) - textbox, logs tp_interaction_submitted
   - Suggest-next ball (amber) - calls POST /api/engines/suggest-next, highlights top 3
 - [x] Extended EventType enum with Phase 3 events
-- [ ] Source switching (partially implemented - needs completion)
+- [x] SourceSelector.jsx - Source switching mechanics:
+  - Dropdown with available artifacts
+  - On switch: clears selection, closes overlay, removes satellites
+  - Updates case.active_artifact_id via PATCH /api/cases/:id
+  - Calls POST /api/engines/initial-tp
+  - Highlights primary suggested TP
+  - Logs case_event: source_switched
+  - Avoids duplicate logging (engine already logs initial_tp_suggested)
 
 ## Critical Rules (PHASE 2)
 ✅ Only canonical equalized Turning Points may be used for ranking
