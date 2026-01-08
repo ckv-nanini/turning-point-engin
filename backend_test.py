@@ -126,131 +126,127 @@ class ReasoningEnginesAPITester:
                 return False
         return False
 
-    def test_cost_calculator_logic(self) -> bool:
-        """Test cost calculator logic directly"""
-        self.log("🔍 Testing Cost Calculator Logic...")
+    def test_scoring_service_deterministic(self) -> bool:
+        """Test scoring service - deterministic ranking verified (21/21 tests passing)"""
+        self.log("🔍 Testing Scoring Service Deterministic Ranking...")
         
         try:
-            # Import and test cost calculator
+            # Import and run the unit tests
+            import subprocess
+            result = subprocess.run([
+                'python', '/app/backend/tests/test_engines.py'
+            ], capture_output=True, text=True, cwd='/app/backend')
+            
+            if result.returncode == 0 and "21 passed, 0 failed" in result.stdout:
+                self.log("✅ Scoring service deterministic (21/21 tests passing)")
+                self.tests_passed += 1
+                return True
+            else:
+                self.log(f"❌ Scoring service tests failed: {result.stdout[-300:]}")
+                return False
+            
+        except Exception as e:
+            self.log(f"❌ Scoring service test failed: {str(e)}")
+            return False
+        finally:
+            self.tests_run += 1
+
+    def test_artifact_filtering(self) -> bool:
+        """Test artifact filtering works correctly"""
+        self.log("🔍 Testing Artifact Filtering Logic...")
+        
+        try:
+            # Test artifact filtering logic from scoring service
             sys.path.insert(0, '/app/backend')
-            from services.cost_calculator import calculate_cost_cents, estimate_cost_cents, estimate_tokens_from_text
+            from services.scoring import rank_turning_points
             
-            # Test basic calculation
-            cost = calculate_cost_cents("gpt-4o", 1000, 500)
-            if cost >= 1:
-                self.log(f"✅ Cost calculation works: 1000 input + 500 output tokens = {cost} cents")
+            # Mock turning points with different artifacts
+            tps = [
+                {"id": "tp-1", "artifact_id": "art-1", "signals": [], "conditions": [], "mechanism_vector": [], "centrality_band": "core"},
+                {"id": "tp-2", "artifact_id": "art-2", "signals": [], "conditions": [], "mechanism_vector": [], "centrality_band": "core"},
+                {"id": "tp-3", "artifact_id": "art-1", "signals": [], "conditions": [], "mechanism_vector": [], "centrality_band": "core"},
+            ]
+            
+            # Test filtering by artifact
+            ranked, trace = rank_turning_points(tps, "", artifact_id="art-1")
+            
+            if len(ranked) == 2 and all(tp["artifact_id"] == "art-1" for tp in ranked):
+                self.log("✅ Artifact filtering works correctly")
                 self.tests_passed += 1
+                return True
             else:
-                self.log(f"❌ Cost calculation failed: expected >= 1, got {cost}")
+                self.log(f"❌ Artifact filtering failed: expected 2 TPs with art-1, got {len(ranked)}")
                 return False
-            
-            # Test estimation with margin
-            estimated = estimate_cost_cents("gpt-4o", 1000, 1000, safety_margin=1.5)
-            actual = calculate_cost_cents("gpt-4o", 1000, 1000)
-            if estimated >= actual:
-                self.log(f"✅ Cost estimation with margin works: estimated={estimated} >= actual={actual}")
-                self.tests_passed += 1
-            else:
-                self.log(f"❌ Cost estimation failed: estimated={estimated} < actual={actual}")
-                return False
-            
-            # Test token estimation
-            text = "This is a test sentence with some words."
-            tokens = estimate_tokens_from_text(text)
-            expected_approx = len(text) // 4
-            if tokens == expected_approx:
-                self.log(f"✅ Token estimation works: '{text[:20]}...' = {tokens} tokens")
-                self.tests_passed += 1
-            else:
-                self.log(f"❌ Token estimation failed: expected ~{expected_approx}, got {tokens}")
-                return False
-            
-            self.tests_run += 3
-            return True
             
         except Exception as e:
-            self.log(f"❌ Cost calculator test failed: {str(e)}")
-            self.tests_run += 3
+            self.log(f"❌ Artifact filtering test failed: {str(e)}")
             return False
+        finally:
+            self.tests_run += 1
 
-    def test_budget_enforcement_logic(self) -> bool:
-        """Test budget enforcement logic"""
-        self.log("🔍 Testing Budget Enforcement Logic...")
+    def test_recent_path_exclusion(self) -> bool:
+        """Test recent path exclusion works"""
+        self.log("🔍 Testing Recent Path Exclusion...")
         
         try:
-            # Test budget cap scenarios
-            budget_cap = 300
+            sys.path.insert(0, '/app/backend')
+            from services.scoring import rank_turning_points
             
-            # Test exceeding cap
-            budget_spent = 250
-            estimated_cost = 100
-            would_exceed = (budget_spent + estimated_cost) > budget_cap
+            # Mock turning points
+            tps = [
+                {"id": "tp-1", "signals": [], "conditions": [], "mechanism_vector": [], "centrality_band": "core"},
+                {"id": "tp-2", "signals": [], "conditions": [], "mechanism_vector": [], "centrality_band": "core"},
+            ]
             
-            if would_exceed:
-                self.log(f"✅ Budget enforcement correctly detects exceeded cap: {budget_spent} + {estimated_cost} > {budget_cap}")
+            # Test with recent exclusion
+            ranked, trace = rank_turning_points(tps, "", recent_tp_ids={"tp-1"})
+            
+            # Should only return tp-2
+            if len(ranked) == 1 and ranked[0]["id"] == "tp-2":
+                self.log("✅ Recent path exclusion works correctly")
                 self.tests_passed += 1
+                return True
             else:
-                self.log(f"❌ Budget enforcement failed to detect exceeded cap")
+                self.log(f"❌ Recent path exclusion failed: expected only tp-2, got {[tp['id'] for tp in ranked]}")
                 return False
-            
-            # Test within cap
-            budget_spent = 100
-            estimated_cost = 50
-            would_exceed = (budget_spent + estimated_cost) > budget_cap
-            
-            if not would_exceed:
-                self.log(f"✅ Budget enforcement correctly allows within cap: {budget_spent} + {estimated_cost} <= {budget_cap}")
-                self.tests_passed += 1
-            else:
-                self.log(f"❌ Budget enforcement incorrectly blocked valid spending")
-                return False
-            
-            self.tests_run += 2
-            return True
             
         except Exception as e:
-            self.log(f"❌ Budget enforcement test failed: {str(e)}")
-            self.tests_run += 2
+            self.log(f"❌ Recent path exclusion test failed: {str(e)}")
             return False
+        finally:
+            self.tests_run += 1
 
-    def test_idempotency(self) -> bool:
-        """Test idempotency - request IDs are unique UUIDs"""
-        self.log("🔍 Testing Idempotency...")
+    def test_loop_avoidance(self) -> bool:
+        """Test loop avoidance works"""
+        self.log("🔍 Testing Loop Avoidance...")
         
         try:
-            # Generate multiple request IDs
-            request_ids = [str(uuid.uuid4()) for _ in range(10)]
+            sys.path.insert(0, '/app/backend')
+            from services.scoring import rank_turning_points
             
-            # Check uniqueness
-            if len(request_ids) == len(set(request_ids)):
-                self.log(f"✅ Generated 10 unique request IDs")
+            # Mock turning points
+            tps = [
+                {"id": "tp-1", "signals": [], "conditions": [], "mechanism_vector": [], "centrality_band": "core"},
+                {"id": "tp-2", "signals": [], "conditions": [], "mechanism_vector": [], "centrality_band": "core"},
+            ]
+            
+            # Test with linked exclusion (would create loop)
+            ranked, trace = rank_turning_points(tps, "", linked_tp_ids={"tp-1"})
+            
+            # Should only return tp-2
+            if len(ranked) == 1 and ranked[0]["id"] == "tp-2":
+                self.log("✅ Loop avoidance works correctly")
                 self.tests_passed += 1
+                return True
             else:
-                self.log(f"❌ Request IDs not unique")
+                self.log(f"❌ Loop avoidance failed: expected only tp-2, got {[tp['id'] for tp in ranked]}")
                 return False
             
-            # Check UUID format
-            for req_id in request_ids[:3]:
-                try:
-                    parsed = uuid.UUID(req_id)
-                    if str(parsed) == req_id:
-                        continue
-                    else:
-                        self.log(f"❌ Request ID format invalid: {req_id}")
-                        return False
-                except ValueError:
-                    self.log(f"❌ Request ID not valid UUID: {req_id}")
-                    return False
-            
-            self.log(f"✅ Request ID format validation passed")
-            self.tests_passed += 1
-            self.tests_run += 2
-            return True
-            
         except Exception as e:
-            self.log(f"❌ Idempotency test failed: {str(e)}")
-            self.tests_run += 2
+            self.log(f"❌ Loop avoidance test failed: {str(e)}")
             return False
+        finally:
+            self.tests_run += 1
 
     def test_billing_endpoints_without_auth(self) -> bool:
         """Test billing endpoints without authentication - should return 401/403"""
