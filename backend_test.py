@@ -248,14 +248,12 @@ class ReasoningEnginesAPITester:
         finally:
             self.tests_run += 1
 
-    def test_billing_endpoints_without_auth(self) -> bool:
-        """Test billing endpoints without authentication - should return 401/403"""
+    def test_engines_endpoints_without_auth(self) -> bool:
+        """Test reasoning engine endpoints without authentication - should return 401/403"""
         endpoints_to_test = [
-            ("POST", "/api/candidates/extract-billed", {"artifact_id": "test", "case_id": "test"}),
-            ("GET", "/api/billing/summary", None),
-            ("GET", "/api/billing/usage", None),
-            ("POST", "/api/billing/authorize", {"case_id": "test", "action": "test", "estimated_cost_cents": 10}),
-            ("POST", "/api/billing/finalize", {"request_id": "test", "input_tokens": 100, "output_tokens": 50, "final_cost_cents": 5})
+            ("POST", "/api/engines/initial-tp", {"caseId": "test", "artifactId": "test"}),
+            ("POST", "/api/engines/suggest-next", {"caseId": "test", "artifactId": "test", "currentTurningPointId": "test"}),
+            ("GET", "/api/engines/runs", None),
         ]
         
         all_passed = True
@@ -291,13 +289,11 @@ class ReasoningEnginesAPITester:
         return all_passed
 
     def test_endpoint_existence(self) -> bool:
-        """Test that required endpoints exist (even if they return auth errors)"""
+        """Test that required reasoning engine endpoints exist"""
         endpoints_to_check = [
-            ("POST", "/api/candidates/extract-billed"),
-            ("GET", "/api/billing/summary"),
-            ("GET", "/api/billing/usage"),
-            ("POST", "/api/billing/authorize"),
-            ("POST", "/api/billing/finalize")
+            ("POST", "/api/engines/initial-tp"),
+            ("POST", "/api/engines/suggest-next"),
+            ("GET", "/api/engines/runs")
         ]
         
         all_exist = True
