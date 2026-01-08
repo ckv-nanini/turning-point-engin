@@ -203,10 +203,11 @@ export function OrbWorld({
     const lastTap = lastTapRef.current;
     
     if (isMobile) {
-      // Mobile: first tap = tooltip, second tap = open
+      // Mobile: first tap = tooltip, second tap = open sheet in Peek
       if (lastTap.orbId === orbId && now - lastTap.time < 400) {
-        // Double tap - open overlay
+        // Double tap - open bottom sheet in Peek state
         setSelectedOrbId(orbId);
+        setSheetState(SHEET_STATE.PEEK);
         setTooltipOrb(null);
         lastTapRef.current = { orbId: null, time: 0 };
       } else {
@@ -225,20 +226,31 @@ export function OrbWorld({
         }, 1800);
       }
     } else {
-      // Desktop: click = open overlay
+      // Desktop: click = open bottom sheet in Peek state
       if (selectedOrbId === orbId) {
-        // Deselect if already selected
+        // Deselect if already selected - close sheet
         setSelectedOrbId(null);
+        setSheetState(SHEET_STATE.HIDDEN);
       } else {
         setSelectedOrbId(orbId);
+        setSheetState(SHEET_STATE.PEEK);
       }
     }
   }, [orbs, selectedOrbId]);
   
-  // Handle deselect
+  // Handle deselect (closes sheet)
   const handleDeselect = useCallback(() => {
     setSelectedOrbId(null);
+    setSheetState(SHEET_STATE.HIDDEN);
     setHighlightedOrbIds([]);
+  }, []);
+  
+  // Handle sheet state change
+  const handleSheetStateChange = useCallback((newState) => {
+    setSheetState(newState);
+    if (newState === SHEET_STATE.HIDDEN) {
+      setSelectedOrbId(null);
+    }
   }, []);
   
   // Handle case event logging
