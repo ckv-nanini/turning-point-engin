@@ -36,26 +36,49 @@ class ExpandService:
         self.client = get_admin_client()
     
     async def get_cached_expansion(self, tp_id: str) -> Optional[Dict[str, Any]]:
-        """Check for cached expansion"""
+        """
+        Check for cached expansion.
+        Expansion is cached in turning_points.provenance.expanded_explanation
+        to avoid schema changes.
+        """
         try:
             result = self.client.table("turning_points")\
-                .select("expanded_explanation")\
+                .select("provenance")\
                 .eq("id", tp_id)\
                 .single()\
                 .execute()
             
-            if result.data and result.data.get("expanded_explanation"):
-                return result.data["expanded_explanation"]
+            if result.data:
+                provenance = result.data.get("provenance") or {}
+                if isinstance(provenance, dict) and provenance.get("expanded_explanation"):
+                    return provenance["expanded_explanation"]
             return None
         except Exception:
             return None
     
     async def cache_expansion(self, tp_id: str, expansion: Dict[str, Any]) -> None:
-        """Cache expansion in turning_points table"""
+        """
+        Cache expansion in turning_points.provenance.expanded_explanation.
+        Preserves existing provenance data.
+        """
         try:
+            # Get current provenance
+            current = self.client.table("turning_points")\
+                .select("provenance")\
+                .eq("id", tp_id)\
+                .single()\
+                .execute()
+            
+            provenance = (current.data or {}).get("provenance") or {}
+            if not isinstance(provenance, dict):
+                provenance = {}
+            
+            # Add expansion to provenance
+            provenance["expanded_explanation"] = expansion
+            
             self.client.table("turning_points")\
                 .update({
-                    "expanded_explanation": expansion,
+                    "provenance": provenance,
                     "updated_at": datetime.now(timezone.utc).isoformat()
                 })\
                 .eq("id", tp_id)\
