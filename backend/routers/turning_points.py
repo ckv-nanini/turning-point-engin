@@ -1,6 +1,7 @@
 """
 Turning Points router
 Equalization, promotion, and management of canonical turning points
+Phase 4B: Expand endpoint
 """
 from fastapi import APIRouter, HTTPException, Depends, Query
 from typing import List, Optional
@@ -11,7 +12,8 @@ import logging
 from models.schemas import (
     TurningPointCreate, TurningPointResponse,
     PromotionRequest, PromotionResponse,
-    CaseEventCreate, EventType
+    CaseEventCreate, EventType,
+    ExpandRequest, ExpandResponse
 )
 from services.auth import get_current_user, AuthUser
 from services.supabase_client import get_admin_client
