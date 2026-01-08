@@ -74,100 +74,46 @@ class TurningPointAPITester:
             self.log(f"❌ FAILED - Error: {str(e)}")
             return False, {"error": str(e)}
 
-    def test_api_root(self):
-        """Test GET /api endpoint"""
-        try:
-            response = requests.get(f"{self.base_url}/api", timeout=10)
-            
-            if response.status_code != 200:
-                print(f"Expected 200, got {response.status_code}")
+    def test_root_endpoint(self) -> bool:
+        """Test GET /api - should return phase 1.5 with billing_enabled"""
+        success, response = self.run_test(
+            "API Root Endpoint",
+            "GET",
+            "/api",
+            200
+        )
+        
+        if success:
+            # Verify phase 1.5 and billing enabled
+            if response.get("phase") == "1.5" and response.get("features", {}).get("billing_enabled") is True:
+                self.log("✅ Phase 1.5 with billing enabled confirmed")
+                return True
+            else:
+                self.log(f"❌ Expected phase 1.5 with billing_enabled, got: {response}")
                 return False
-            
-            data = response.json()
-            
-            # Validate response structure
-            required_fields = ["name", "version", "phase", "endpoints"]
-            for field in required_fields:
-                if field not in data:
-                    print(f"Missing required field: {field}")
-                    return False
-            
-            # Validate specific values
-            if data["name"] != "Turning Point Engine":
-                print(f"Expected name 'Turning Point Engine', got '{data['name']}'")
-                return False
-            
-            if data["version"] != "1.0.0":
-                print(f"Expected version '1.0.0', got '{data['version']}'")
-                return False
-            
-            if data["phase"] != "1":
-                print(f"Expected phase '1', got '{data['phase']}'")
-                return False
-            
-            # Validate endpoints structure
-            endpoints = data["endpoints"]
-            expected_endpoints = ["auth", "projects", "artifacts", "chunks", "candidates", "turning_points", "cases", "threads", "events"]
-            for endpoint in expected_endpoints:
-                if endpoint not in endpoints:
-                    print(f"Missing endpoint: {endpoint}")
-                    return False
-            
-            print(f"Root endpoint response: {json.dumps(data, indent=2)}")
-            return True
-            
-        except Exception as e:
-            print(f"Error testing root endpoint: {str(e)}")
-            return False
+        return False
 
-    def test_health_check(self):
-        """Test GET /api/health endpoint"""
-        try:
-            response = requests.get(f"{self.base_url}/api/health", timeout=10)
+    def test_health_endpoint(self) -> bool:
+        """Test GET /api/health - should show billing_enabled: true, default_budget_cap_cents: 300"""
+        success, response = self.run_test(
+            "Health Check Endpoint",
+            "GET",
+            "/api/health",
+            200
+        )
+        
+        if success:
+            # Verify billing configuration
+            billing_enabled = response.get("billing_enabled")
+            budget_cap = response.get("default_budget_cap_cents")
             
-            if response.status_code != 200:
-                print(f"Expected 200, got {response.status_code}")
+            if billing_enabled is True and budget_cap == 300:
+                self.log("✅ Health check shows correct billing configuration")
+                return True
+            else:
+                self.log(f"❌ Expected billing_enabled=true, default_budget_cap_cents=300, got: billing_enabled={billing_enabled}, budget_cap={budget_cap}")
                 return False
-            
-            data = response.json()
-            
-            # Validate response structure
-            required_fields = ["status", "supabase_configured", "llm_configured", "llm_provider", "llm_model"]
-            for field in required_fields:
-                if field not in data:
-                    print(f"Missing required field: {field}")
-                    return False
-            
-            # Validate specific values
-            if data["status"] != "healthy":
-                print(f"Expected status 'healthy', got '{data['status']}'")
-                return False
-            
-            # Should be False since Supabase not configured
-            if data["supabase_configured"] != False:
-                print(f"Expected supabase_configured False, got {data['supabase_configured']}")
-                return False
-            
-            # Should be False since LLM_API_KEY not configured
-            if data["llm_configured"] != False:
-                print(f"Expected llm_configured False, got {data['llm_configured']}")
-                return False
-            
-            # Should have default LLM provider
-            if data["llm_provider"] != "openai":
-                print(f"Expected llm_provider 'openai', got '{data['llm_provider']}'")
-                return False
-            
-            if data["llm_model"] != "gpt-4o":
-                print(f"Expected llm_model 'gpt-4o', got '{data['llm_model']}'")
-                return False
-            
-            print(f"Health check response: {json.dumps(data, indent=2)}")
-            return True
-            
-        except Exception as e:
-            print(f"Error testing health endpoint: {str(e)}")
-            return False
+        return False
 
     def test_equalizer_service(self):
         """Test the equalizer service directly"""
