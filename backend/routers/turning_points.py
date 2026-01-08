@@ -79,6 +79,8 @@ async def promote_candidate(
     tp_data = canonical.to_dict()
     tp_data["id"] = str(uuid.uuid4())
     tp_data["user_id"] = current_user.id
+    # Link to source artifact from candidate
+    tp_data["artifact_id"] = candidate.data.get("artifact_id")
     tp_data["equalized_at"] = now
     tp_data["created_at"] = now
     tp_data["updated_at"] = now
