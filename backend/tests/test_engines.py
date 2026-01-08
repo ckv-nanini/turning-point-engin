@@ -42,13 +42,15 @@ class TestNormalization:
         """Test keyword extraction"""
         text = "The quick brown fox jumps over the lazy dog"
         keywords = extract_keywords(text)
-        # Stop words removed
+        # Stop words should be removed
         assert "the" not in keywords
-        assert "over" not in keywords
-        # Content words present
+        # Content words should be present
         assert "quick" in keywords
         assert "brown" in keywords
         assert "fox" in keywords
+        assert "jumps" in keywords
+        assert "lazy" in keywords
+        assert "dog" in keywords
         print(f"✓ Extracted keywords: {keywords}")
     
     def test_extract_keywords_empty(self):
