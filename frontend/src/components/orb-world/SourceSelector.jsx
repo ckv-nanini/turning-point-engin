@@ -20,50 +20,54 @@ const API_URL = process.env.REACT_APP_BACKEND_URL;
  * Hook to fetch available artifacts for a project
  */
 function useArtifacts(projectId, token) {
-  const [artifacts, setArtifacts] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [state, setState] = useState({
+    artifacts: [],
+    loading: false,
+    error: null
+  });
   
   useEffect(() => {
     if (!projectId || !token) {
       // Use timeout to avoid sync setState in effect
-      const timeoutId = setTimeout(() => setArtifacts([]), 0);
+      const timeoutId = setTimeout(() => setState({ artifacts: [], loading: false, error: null }), 0);
       return () => clearTimeout(timeoutId);
     }
     
     let cancelled = false;
-    setLoading(true);
     
-    fetch(`${API_URL}/api/artifacts`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
-    })
-      .then(res => {
+    // Start loading asynchronously
+    const loadArtifacts = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/artifacts`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        
         if (!res.ok) throw new Error('Failed to fetch artifacts');
-        return res.json();
-      })
-      .then(data => {
+        const data = await res.json();
+        
         if (cancelled) return;
         // Filter to project artifacts
         const projectArtifacts = data.filter(a => a.project_id === projectId);
-        setArtifacts(projectArtifacts);
-        setLoading(false);
-      })
-      .catch(err => {
+        setState({ artifacts: projectArtifacts, loading: false, error: null });
+      } catch (err) {
         if (cancelled) return;
         console.error('Error loading artifacts:', err);
-        setError(err.message);
-        setLoading(false);
-      });
+        setState({ artifacts: [], loading: false, error: err.message });
+      }
+    };
+    
+    setState(prev => ({ ...prev, loading: true }));
+    loadArtifacts();
     
     return () => {
       cancelled = true;
     };
   }, [projectId, token]);
   
-  return { artifacts, loading, error };
+  return state;
 }
 
 export function SourceSelector({
