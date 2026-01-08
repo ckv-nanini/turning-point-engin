@@ -1,19 +1,23 @@
 /**
  * BottomSheet - Canonical bottom sheet with 3 states
  * 
- * Phase 4A: Bottom Sheet UI (no LLM, no Apply yet)
+ * Phase 4A: Bottom Sheet UI
+ * Phase 4B: Expand + Apply integration
  * 
  * States:
  * - Hidden: Sheet not visible
  * - Peek: Shows header + core fields, partial height
- * - Expanded: Full height, all equalized TP fields
+ * - Expanded: Full height, all equalized TP fields OR expanded explanation
  * 
  * Interactions:
  * - Drag handle to expand/collapse
  * - Escape key collapses to Hidden (desktop)
- * - Expand button (stub - Phase 4B)
+ * - Expand button triggers LLM expansion (Phase 4B)
  */
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ApplyPanel } from './ApplyPanel';
+
+const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 // Sheet states
 export const SHEET_STATE = {
