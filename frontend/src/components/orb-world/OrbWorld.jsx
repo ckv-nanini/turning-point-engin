@@ -641,7 +641,9 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     
     if (isMobile) {
       if (lastTap.orbId === orbId && now - lastTap.time < 400) {
+        // Double tap - open sheet in Peek
         setSelectedOrbId(orbId);
+        setSheetState(SHEET_STATE.PEEK);
         setTooltipOrb(null);
         lastTapRef.current = { orbId: null, time: 0 };
       } else {
@@ -658,19 +660,31 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         }, 1800);
       }
     } else {
+      // Desktop: click opens sheet in Peek
       if (selectedOrbId === orbId) {
         setSelectedOrbId(null);
+        setSheetState(SHEET_STATE.HIDDEN);
       } else {
         setSelectedOrbId(orbId);
+        setSheetState(SHEET_STATE.PEEK);
         setTooltipOrb(null);
       }
     }
   }, [orbs, selectedOrbId]);
   
-  // Handle deselect
+  // Handle deselect (closes sheet)
   const handleDeselect = useCallback(() => {
     setSelectedOrbId(null);
+    setSheetState(SHEET_STATE.HIDDEN);
     setHighlightedOrbIds([]);
+  }, []);
+  
+  // Handle sheet state change
+  const handleSheetStateChange = useCallback((newState) => {
+    setSheetState(newState);
+    if (newState === SHEET_STATE.HIDDEN) {
+      setSelectedOrbId(null);
+    }
   }, []);
   
   // Mock suggest-next for demo
