@@ -541,6 +541,9 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   const [tooltipOrb, setTooltipOrb] = useState(null);
   const [highlightedOrbIds, setHighlightedOrbIds] = useState([]);
   
+  // Bottom sheet state (Phase 4A)
+  const [sheetState, setSheetState] = useState(SHEET_STATE.HIDDEN);
+  
   // Mobile tap state
   const lastTapRef = useRef({ orbId: null, time: 0 });
   const tooltipTimeoutRef = useRef(null);
