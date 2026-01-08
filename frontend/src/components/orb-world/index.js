@@ -2,14 +2,12 @@
  * Orb World Component Exports
  * 
  * Phase 3: Complete Orb World Mechanics
- * - Motion & Rendering (3A)
- * - Interaction Ladder + TP Overlay (3B)
- * - Case Token, Satellites, Engine Wiring, Source Switching (3C)
+ * Phase 4A: Bottom Sheet UI (replaces TP Overlay)
  */
 import OrbWorld, { OrbWorldDemo } from './OrbWorld';
 import OrbRenderer, { Orb, CenterDot, OrbitalRings } from './OrbRenderer';
 import { MotionEngine, RING_CONFIG, CENTRALITY_TO_RING } from './MotionEngine';
-import TPOverlay from './TPOverlay';
+import BottomSheet, { SHEET_STATE } from './BottomSheet';
 import TitleTooltip from './TitleTooltip';
 import CaseToken from './CaseToken';
 import ActionSatellites from './ActionSatellites';
@@ -25,7 +23,8 @@ export {
   MotionEngine,
   RING_CONFIG,
   CENTRALITY_TO_RING,
-  TPOverlay,
+  BottomSheet,
+  SHEET_STATE,
   TitleTooltip,
   CaseToken,
   ActionSatellites,
