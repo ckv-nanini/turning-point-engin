@@ -34,16 +34,18 @@ function useLinkCheck(caseId, tpId, token) {
     }
     
     let cancelled = false;
-    setState(prev => ({ ...prev, loading: true }));
     
-    fetch(`${API_URL}/api/cases/${caseId}/link-check/${tpId}`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
-    })
-      .then(res => res.json())
-      .then(data => {
+    // Async function to handle the fetch
+    const checkLink = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/cases/${caseId}/link-check/${tpId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        const data = await res.json();
+        
         if (cancelled) return;
         setState({
           loading: false,
@@ -51,8 +53,7 @@ function useLinkCheck(caseId, tpId, token) {
           threadId: data.thread_id,
           message: data.message
         });
-      })
-      .catch(err => {
+      } catch (err) {
         if (cancelled) return;
         setState({
           loading: false,
@@ -60,7 +61,10 @@ function useLinkCheck(caseId, tpId, token) {
           threadId: null,
           message: 'Failed to check link status'
         });
-      });
+      }
+    };
+    
+    checkLink();
     
     return () => { cancelled = true; };
   }, [caseId, tpId, token]);
