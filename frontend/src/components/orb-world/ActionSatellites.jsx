@@ -192,7 +192,7 @@ export function ActionSatellites({
       const dx = x - o.position.x;
       const dy = y - o.position.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
-      if (distance < 60) { // Hit radius - larger for moving orbs
+      if (distance < 80) { // Hit radius - larger for moving orbs
         return o;
       }
     }
