@@ -784,15 +784,15 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         isDemo={true}
       />
       
-      {/* TP Overlay */}
-      {selectedOrb && (
-        <TPOverlay
-          tp={selectedOrb.tp}
-          onClose={handleDeselect}
-        />
-      )}
+      {/* Bottom Sheet (Phase 4A) */}
+      <BottomSheet
+        tp={selectedOrb?.tp}
+        state={sheetState}
+        onStateChange={handleSheetStateChange}
+        onClose={handleDeselect}
+      />
       
-      <div className="absolute bottom-2 left-2 text-xs text-zinc-600">
+      <div className="absolute bottom-2 left-2 text-xs text-zinc-600 z-30">
         Demo Mode · {orbs.length} TPs {highlightedOrbIds.length > 0 && '· Suggestions highlighted'}
       </div>
     </div>
