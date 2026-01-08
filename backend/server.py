@@ -1,6 +1,6 @@
 """
 Turning Point Engine - FastAPI Backend
-Phase 1.5: Core data model + Wallet & Per-Case Budget Cap
+Phase 2: Reasoning Engines (Initial TP Selector + Suggest-Next)
 """
 from fastapi import FastAPI
 from dotenv import load_dotenv
@@ -24,6 +24,7 @@ from routers.cases import router as cases_router
 from routers.threads import router as threads_router
 from routers.events import router as events_router
 from routers.billing import router as billing_router
+from routers.engines import router as engines_router
 
 # Configure logging
 logging.basicConfig(
@@ -36,7 +37,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Turning Point Engine",
     description="Backend API for the Turning Point reasoning system",
-    version="1.5.0"
+    version="2.0.0"
 )
 
 # CORS middleware
@@ -59,6 +60,7 @@ app.include_router(cases_router, prefix="/api")
 app.include_router(threads_router, prefix="/api")
 app.include_router(events_router, prefix="/api")
 app.include_router(billing_router, prefix="/api")
+app.include_router(engines_router, prefix="/api")
 
 
 @app.get("/api")
@@ -66,11 +68,12 @@ async def root():
     """API root endpoint"""
     return {
         "name": "Turning Point Engine",
-        "version": "1.5.0",
-        "phase": "1.5",
+        "version": "2.0.0",
+        "phase": "2",
         "features": {
             "billing_enabled": True,
-            "default_budget_cap_cents": 300
+            "default_budget_cap_cents": 300,
+            "reasoning_engines": ["initial_tp", "suggest_next"]
         },
         "endpoints": {
             "auth": "/api/auth",
@@ -82,7 +85,8 @@ async def root():
             "cases": "/api/cases",
             "threads": "/api/threads",
             "events": "/api/events",
-            "billing": "/api/billing"
+            "billing": "/api/billing",
+            "engines": "/api/engines"
         }
     }
 
@@ -102,13 +106,17 @@ async def health_check():
     
     return {
         "status": "healthy",
-        "phase": "1.5",
+        "phase": "2",
         "supabase_configured": supabase_configured,
         "llm_configured": llm_configured,
         "llm_provider": settings.LLM_PROVIDER,
         "llm_model": settings.LLM_MODEL,
         "billing_enabled": True,
-        "default_budget_cap_cents": 300
+        "default_budget_cap_cents": 300,
+        "reasoning_engines": {
+            "initial_tp": "POST /api/engines/initial-tp",
+            "suggest_next": "POST /api/engines/suggest-next"
+        }
     }
 
 
@@ -117,11 +125,12 @@ async def startup_event():
     """Startup event handler"""
     from config import settings
     
-    logger.info("Starting Turning Point Engine v1.5...")
+    logger.info("Starting Turning Point Engine v2.0...")
     logger.info(f"Supabase URL configured: {bool(settings.SUPABASE_URL)}")
     logger.info(f"LLM Provider: {settings.LLM_PROVIDER}")
     logger.info(f"LLM Model: {settings.LLM_MODEL}")
     logger.info("Billing enabled: default 300 cents per case")
+    logger.info("Reasoning Engines: initial_tp, suggest_next")
     
     # Warn if critical config missing
     if not settings.SUPABASE_URL:
