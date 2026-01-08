@@ -137,11 +137,12 @@ Build the foundational backend and data model for Turning Point Engine:
 - [x] Phase 1.5 billing system
 - [x] Phase 2 reasoning engines
 - [x] **Phase 3 Orb World - FULLY COMPLETE** (3A + 3B + 3C including source switching)
+- [x] **Phase 4A Bottom Sheet UI - COMPLETE** (replaces TP Overlay)
 
 ### P1 (Next)
 - [ ] Run all migrations (001-004) in Supabase
 - [ ] End-to-end test with real data
-- [ ] Phase 4: Bottom Sheet + Expand + Apply
+- [ ] Phase 4B: LLM Expansion + Apply (permission-gated case reasoning)
 
 ### P2 (Medium Priority)
 - [ ] Global scope optimization for suggest-next
