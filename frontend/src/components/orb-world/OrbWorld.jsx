@@ -112,6 +112,9 @@ export function OrbWorld({
   const [tooltipOrb, setTooltipOrb] = useState(null);
   const [highlightedOrbIds, setHighlightedOrbIds] = useState([]);
   
+  // Bottom sheet state (Phase 4A)
+  const [sheetState, setSheetState] = useState(SHEET_STATE.HIDDEN);
+  
   // Mobile tap state for double-tap detection
   const lastTapRef = useRef({ orbId: null, time: 0 });
   const tooltipTimeoutRef = useRef(null);
