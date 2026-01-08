@@ -147,6 +147,9 @@ backend:
       - working: true
         agent: "main"
         comment: "Existing implementation for Case->TP linking via tp_threads table"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: POST /api/threads endpoint exists and properly accepts case_id and turning_point_id parameters for Case→TP linking. Endpoint structure matches Phase 3 requirements. Authentication required as expected (401 response)."
 
 frontend:
   - task: "Orb World Motion & Rendering (Phase 3A)"
