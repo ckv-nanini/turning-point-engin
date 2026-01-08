@@ -508,6 +508,9 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   const engineRef = useRef(null);
   const [orbs, setOrbs] = useState([]);
   
+  // Current artifact for demo source switching
+  const [currentArtifactId, setCurrentArtifactId] = useState('demo-artifact-1');
+  
   // Interaction state
   const [selectedOrbId, setSelectedOrbId] = useState(null);
   const [hoveredOrbId, setHoveredOrbId] = useState(null);
