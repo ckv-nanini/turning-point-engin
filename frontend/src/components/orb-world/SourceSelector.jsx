@@ -26,8 +26,9 @@ function useArtifacts(projectId, token) {
   
   useEffect(() => {
     if (!projectId || !token) {
-      setArtifacts([]);
-      return;
+      // Use timeout to avoid sync setState in effect
+      const timeoutId = setTimeout(() => setArtifacts([]), 0);
+      return () => clearTimeout(timeoutId);
     }
     
     let cancelled = false;
