@@ -30,14 +30,11 @@ export function CaseToken({
   
   // Check if dragging over an orb
   const findOrbUnderPoint = useCallback((x, y) => {
-    console.log('[CaseToken] Checking point:', x, y);
-    console.log('[CaseToken] Orbs count:', orbs.length);
     for (const orb of orbs) {
       const dx = x - orb.position.x;
       const dy = y - orb.position.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
-      console.log(`[CaseToken] Orb ${orb.id} at (${orb.position.x.toFixed(0)}, ${orb.position.y.toFixed(0)}), distance: ${distance.toFixed(0)}`);
-      if (distance < 40) { // Hit radius (larger for easier targeting)
+      if (distance < 60) { // Hit radius - larger for moving orbs
         return orb;
       }
     }
