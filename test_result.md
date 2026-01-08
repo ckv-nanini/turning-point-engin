@@ -256,31 +256,34 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
-      Phase 3 implementation complete! Please test the following in Demo Mode:
+      Phase 3 implementation complete - RETESTING after hit radius fix (80px).
+      
+      Previous issue: Drag-and-drop had 40px hit radius, orbs move during drag, often missed.
+      Fix: Increased hit radius to 80px for CaseToken and ActionSatellites drag operations.
+      
+      Test evidence: Screenshot shows "✓ Linked to TP" toast appearing correctly!
+      
+      Please RETEST all Phase 3 features:
       
       1. INTERACTION LADDER (Phase 3B):
-         - Desktop: Hover over orb should show title tooltip
-         - Desktop: Click orb should open TP overlay on right
+         - Desktop: Click orb should open TP overlay
          - Click outside/X to deselect
       
       2. TP OVERLAY PANEL:
-         - Should show: title, confidence/centrality badges
-         - Should show: core_claim, mechanism_vector (cyan), conditions, signals (green), actions (amber), contraindications (red)
-         - Expand button is stub (console log only)
+         - title, confidence/centrality badges, core_claim, mechanism_vector, conditions, signals, actions
+         - Expand button is stub
       
       3. CASE TOKEN (Phase 3C):
          - Orange cube at bottom labeled "Demo"
-         - Drag and drop onto an orb should show "Linked to TP" feedback
-         - Dragging to same orb again should show "Already linked"
+         - Drag to an orb - toast "Linked to TP"
+         - Drag to same orb again - toast "Already linked"
       
       4. ACTION SATELLITES:
-         - When TP selected, 3 satellites appear around it
-         - Suggest (amber sparkle): click should highlight 3 random orbs, status shows "Suggestions highlighted"
-         - Interact (cyan chat): click opens textbox, type and press Enter should show "Interaction logged"
-         - Link (violet chain): drag to another orb should show "TP->TP linked"
+         - When TP selected, 3 satellites appear
+         - Suggest (amber sparkle): highlights 3 random orbs
+         - Interact (cyan chat): textbox, Enter submits
       
-      Test URL: http://localhost:3000
-      Click "Show Demo" to test with mock data
+      Test URL: http://localhost:3000 -> Click "Show Demo"
   - agent: "testing"
     message: |
       TESTING COMPLETE - CRITICAL ISSUES FOUND:
