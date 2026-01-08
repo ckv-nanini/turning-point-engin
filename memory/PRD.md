@@ -121,9 +121,7 @@ Build the foundational backend and data model for Turning Point Engine:
 - [x] Phase 1 core data model
 - [x] Phase 1.5 billing system
 - [x] Phase 2 reasoning engines
-- [x] Phase 3A orb motion & rendering
-- [x] Phase 3B interaction ladder + TP overlay
-- [x] Phase 3C case token, satellites, engine wiring
+- [x] **Phase 3 Orb World - FULLY COMPLETE** (3A + 3B + 3C including source switching)
 
 ### P1 (Next)
 - [ ] Run all migrations (001-004) in Supabase
