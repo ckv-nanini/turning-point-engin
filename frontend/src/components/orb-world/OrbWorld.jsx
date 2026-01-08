@@ -86,18 +86,23 @@ function useTurningPoints(artifactId, token) {
  * OrbWorld Component - Full Phase 3 Implementation
  */
 export function OrbWorld({ 
-  artifactId, 
+  artifactId: initialArtifactId, 
+  projectId,
   caseId,
   token,
   width = 600,
   height = 600,
   showRings = true,
+  showSourceSelector = true,
   onSourceSwitch,
   onCaseEvent
 }) {
   const containerRef = useRef(null);
   const engineRef = useRef(null);
   const [orbs, setOrbs] = useState([]);
+  
+  // Current artifact state (can change via source switching)
+  const [artifactId, setArtifactId] = useState(initialArtifactId);
   
   // Interaction state
   const [selectedOrbId, setSelectedOrbId] = useState(null);
