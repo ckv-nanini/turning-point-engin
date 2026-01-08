@@ -94,6 +94,21 @@ Build the foundational backend and data model for Turning Point Engine:
   - Logs case_event: source_switched
   - Avoids duplicate logging (engine already logs initial_tp_suggested)
 
+### Phase 4A - Bottom Sheet UI (2025-01-08) ✅ COMPLETE
+- [x] BottomSheet.jsx component with 3 states:
+  - Hidden: Sheet not visible (height: 0)
+  - Peek: Partial height (280px) - shows header, badges, core_claim, hint
+  - Expanded: Full height (85vh) - shows ALL equalized TP fields
+- [x] Replaces Phase 3 TPOverlay
+- [x] Drag handle for expand/collapse
+- [x] Escape key collapses to Hidden (desktop)
+- [x] Close button (X) closes sheet
+- [x] "Expand Details" button transitions Peek → Expanded
+- [x] "Generate Expanded Analysis" button (stub for Phase 4B)
+- [x] Source switch sets sheet to Hidden (locked rule B)
+- [x] All Phase 3 interactions preserved (orbs, satellites, linking, source switching)
+- [x] Shows "LLM-powered expansion available in Phase 4B" message
+
 ## Critical Rules (PHASE 2)
 ✅ Only canonical equalized Turning Points may be used for ranking
 ❌ Never use tp_candidates for ranking
