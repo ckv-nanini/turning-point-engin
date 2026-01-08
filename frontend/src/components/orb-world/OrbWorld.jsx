@@ -331,15 +331,22 @@ export function OrbWorld({
   }, [onSourceSwitch]);
   
   // Sync with prop changes (if parent changes artifactId externally)
+  // Using a ref to track previous value to avoid direct setState in effect
+  const prevArtifactIdRef = useRef(initialArtifactId);
   useEffect(() => {
-    if (initialArtifactId !== artifactId) {
-      setArtifactId(initialArtifactId);
-      // Clear selection on external artifact change
-      setSelectedOrbId(null);
-      setTooltipOrb(null);
-      setHighlightedOrbIds([]);
+    if (initialArtifactId !== prevArtifactIdRef.current) {
+      prevArtifactIdRef.current = initialArtifactId;
+      // Schedule state updates asynchronously
+      const timeoutId = setTimeout(() => {
+        setArtifactId(initialArtifactId);
+        // Clear selection on external artifact change
+        setSelectedOrbId(null);
+        setTooltipOrb(null);
+        setHighlightedOrbIds([]);
+      }, 0);
+      return () => clearTimeout(timeoutId);
     }
-  }, [initialArtifactId]); // Intentionally excluding artifactId to avoid loop
+  }, [initialArtifactId]);
   
   // Empty state
   if (!artifactId) {
