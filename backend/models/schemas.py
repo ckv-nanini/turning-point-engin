@@ -242,6 +242,11 @@ class EventType(str, Enum):
     CANDIDATE_EXTRACTED = "candidate_extracted"
     TP_PROMOTED = "tp_promoted"
     THREAD_CREATED = "thread_created"
+    # Phase 3C additions
+    CASE_TP_LINKED = "case_tp_linked"
+    TP_TP_LINKED = "tp_tp_linked"
+    TP_INTERACTION_SUBMITTED = "tp_interaction_submitted"
+    INITIAL_TP_SUGGESTED = "initial_tp_suggested"
 
 
 class CaseEventCreate(BaseModel):
