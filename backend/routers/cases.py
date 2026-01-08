@@ -179,3 +179,87 @@ async def delete_case(
     client.table("cases").delete().eq("id", case_id).execute()
     
     return {"message": "Case deleted successfully"}
+
+
+# ============ Phase 4B: Apply Endpoint (Permission-Gated) ============
+
+@router.get("/{case_id}/link-check/{tp_id}", response_model=LinkCheckResponse)
+async def check_case_tp_link(
+    case_id: str,
+    tp_id: str,
+    current_user: AuthUser = Depends(get_current_user)
+):
+    """
+    Check if a Case→TP link exists.
+    Used by frontend to determine if Apply is allowed.
+    """
+    from services.expand_apply import get_apply_service
+    
+    service = get_apply_service(current_user.access_token)
+    thread_id = await service.check_link_exists(case_id, tp_id, current_user.id)
+    
+    if thread_id:
+        return LinkCheckResponse(
+            linked=True,
+            thread_id=thread_id,
+            message="Case is linked to this Turning Point. Apply is available."
+        )
+    else:
+        return LinkCheckResponse(
+            linked=False,
+            thread_id=None,
+            message="Link case to this Turning Point before Apply."
+        )
+
+
+@router.post("/{case_id}/apply", response_model=ApplyResponse)
+async def apply_turning_point(
+    case_id: str,
+    request: ApplyRequest,
+    current_user: AuthUser = Depends(get_current_user)
+):
+    """
+    Apply a Turning Point to a Case.
+    
+    Phase 4B Rules:
+    - PERMISSION GATE: Apply only allowed if Case→TP link exists (via tp_threads)
+    - If not linked: returns 403 Forbidden
+    - Updates: tp_threads, case_events, CaseState summary
+    - No Apply without explicit Case→TP link
+    
+    Provenance rules:
+    - Always includes artifact_id and chunk_ids in metadata
+    - No new factual claims beyond provenance
+    """
+    from services.expand_apply import get_apply_service
+    
+    # Verify case ownership
+    client = get_admin_client()
+    case_check = client.table("cases")\
+        .select("id")\
+        .eq("id", case_id)\
+        .eq("user_id", current_user.id)\
+        .single()\
+        .execute()
+    
+    if not case_check.data:
+        raise HTTPException(status_code=404, detail="Case not found")
+    
+    try:
+        service = get_apply_service(current_user.access_token)
+        result = await service.apply(
+            case_id=case_id,
+            tp_id=request.turning_point_id,
+            artifact_id=request.artifact_id,
+            user_text=request.user_text,
+            user_id=current_user.id
+        )
+        return ApplyResponse(**result)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Apply failed for case {case_id}, tp {request.turning_point_id}: {e}")
+        raise HTTPException(status_code=500, detail=f"Apply failed: {str(e)}")
+
