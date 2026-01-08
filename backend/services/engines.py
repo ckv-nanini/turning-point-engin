@@ -11,7 +11,7 @@ CRITICAL RULES:
 ❌ Never "invent" links or facts during ranking
 """
 import logging
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 import uuid
@@ -24,6 +24,7 @@ from services.scoring import (
     RankingTrace
 )
 from services.supabase_client import get_admin_client
+from services.supabase_admin import log_engine_run
 from config import settings
 
 logger = logging.getLogger(__name__)
