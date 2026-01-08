@@ -13,27 +13,66 @@ from typing import Dict, Any, Optional
 class TurningPointAPITester:
     def __init__(self, base_url="https://turning-point-engine.preview.emergentagent.com"):
         self.base_url = base_url
+        self.token = None
         self.tests_run = 0
         self.tests_passed = 0
-        self.test_results = []
+        self.user_id = None
 
-    def run_test(self, name: str, test_func, *args, **kwargs):
-        """Run a single test and track results"""
+    def log(self, message: str):
+        """Log test messages"""
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] {message}")
+
+    def run_test(self, name: str, method: str, endpoint: str, expected_status: int, 
+                 data: Optional[Dict] = None, headers: Optional[Dict] = None) -> tuple[bool, Dict]:
+        """Run a single API test"""
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        test_headers = {'Content-Type': 'application/json'}
+        
+        if headers:
+            test_headers.update(headers)
+        
+        if self.token and 'Authorization' not in test_headers:
+            test_headers['Authorization'] = f'Bearer {self.token}'
+
         self.tests_run += 1
-        print(f"\n🔍 Testing {name}...")
+        self.log(f"🔍 Testing {name}...")
+        self.log(f"   {method} {url}")
         
         try:
-            success = test_func(*args, **kwargs)
+            if method == 'GET':
+                response = requests.get(url, headers=test_headers, timeout=30)
+            elif method == 'POST':
+                response = requests.post(url, json=data, headers=test_headers, timeout=30)
+            elif method == 'PUT':
+                response = requests.put(url, json=data, headers=test_headers, timeout=30)
+            elif method == 'DELETE':
+                response = requests.delete(url, headers=test_headers, timeout=30)
+            else:
+                raise ValueError(f"Unsupported method: {method}")
+
+            success = response.status_code == expected_status
+            
             if success:
                 self.tests_passed += 1
-                print(f"✅ {name} - PASSED")
-                self.test_results.append({"test": name, "status": "PASSED", "error": None})
+                self.log(f"✅ PASSED - Status: {response.status_code}")
+                try:
+                    response_data = response.json()
+                    if isinstance(response_data, dict) and len(str(response_data)) < 500:
+                        self.log(f"   Response: {response_data}")
+                except:
+                    self.log(f"   Response: {response.text[:200]}...")
             else:
-                print(f"❌ {name} - FAILED")
-                self.test_results.append({"test": name, "status": "FAILED", "error": "Test returned False"})
+                self.log(f"❌ FAILED - Expected {expected_status}, got {response.status_code}")
+                self.log(f"   Response: {response.text[:500]}")
+
+            try:
+                return success, response.json() if response.text else {}
+            except:
+                return success, {"raw_response": response.text}
+
         except Exception as e:
-            print(f"❌ {name} - ERROR: {str(e)}")
-            self.test_results.append({"test": name, "status": "ERROR", "error": str(e)})
+            self.log(f"❌ FAILED - Error: {str(e)}")
+            return False, {"error": str(e)}
 
     def test_api_root(self):
         """Test GET /api endpoint"""
