@@ -199,6 +199,7 @@ class CaseResponse(BaseModel):
     budget_cap_cents: int = 300
     budget_spent_cents: int = 0
     budget_status: str = "active"
+    active_artifact_id: Optional[str] = None
     created_at: str
     updated_at: str
 
