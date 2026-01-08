@@ -34,7 +34,7 @@ export function CaseToken({
       const dx = x - orb.position.x;
       const dy = y - orb.position.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
-      if (distance < 60) { // Hit radius - larger for moving orbs
+      if (distance < 80) { // Hit radius - larger for moving orbs
         return orb;
       }
     }
