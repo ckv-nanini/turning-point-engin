@@ -90,7 +90,7 @@ class TestBudgetEnforcement:
         estimated_cost = 100
         
         would_exceed = (budget_spent + estimated_cost) > budget_cap
-        assert would_exceed == True
+        assert would_exceed is True
         print(f"✓ Correctly detects budget exceeded: {budget_spent} + {estimated_cost} > {budget_cap}")
     
     def test_budget_within_cap(self):
@@ -100,7 +100,7 @@ class TestBudgetEnforcement:
         estimated_cost = 50
         
         would_exceed = (budget_spent + estimated_cost) > budget_cap
-        assert would_exceed == False
+        assert would_exceed is False
         print(f"✓ Correctly allows: {budget_spent} + {estimated_cost} <= {budget_cap}")
     
     def test_budget_exact_cap(self):
@@ -110,7 +110,7 @@ class TestBudgetEnforcement:
         estimated_cost = 100
         
         would_exceed = (budget_spent + estimated_cost) > budget_cap
-        assert would_exceed == False  # At exactly cap is OK
+        assert would_exceed is False  # At exactly cap is OK
         print(f"✓ Allows spending up to exact cap: {budget_spent} + {estimated_cost} = {budget_cap}")
 
 

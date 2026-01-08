@@ -311,7 +311,7 @@ class BilledLLMWrapper:
             
             return response, usage_info
             
-        except Exception as e:
+        except Exception:
             # Void the reservation on failure
             self.billing.void_usage(request_id)
             raise
@@ -383,7 +383,7 @@ class BilledLLMWrapper:
             
             return result, usage_info
             
-        except Exception as e:
+        except Exception:
             self.billing.void_usage(request_id)
             raise
 
