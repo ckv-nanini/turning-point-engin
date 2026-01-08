@@ -156,6 +156,7 @@ class TurningPointCreate(BaseModel):
 class TurningPointResponse(BaseModel):
     id: str
     user_id: str
+    artifact_id: Optional[str] = None
     title: str
     core_claim: str
     mechanism_vector: List[str] = []
