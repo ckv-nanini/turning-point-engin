@@ -57,7 +57,7 @@ function App() {
               {!showDemo && (
                 <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800 text-center">
                   <p className="text-zinc-400 text-sm mb-2">
-                    Click "Show Demo" to see the orbital visualization with mock turning points
+                    Click &quot;Show Demo&quot; to see the orbital visualization with mock turning points
                   </p>
                   <p className="text-zinc-500 text-xs">
                     Core (emerald) · Primary (cyan) · Secondary (violet) · Edge (gray)
