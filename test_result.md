@@ -258,6 +258,9 @@ frontend:
           - Highlights primary suggested TP
           - Logs case_event: source_switched
           - Demo mode works with mock data
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: Source switching working perfectly. Dropdown shows 3 options (PDF, DOCX, TXT) with checkmarks. State clearing works - overlay closes, satellites disappear, new source name displayed. Initial TP suggestion highlighting works. Toast feedback 'Source switched (Demo)' appears. Switch back functionality confirmed. All Phase 3C requirements met."
 
 metadata:
   created_by: "main_agent"
