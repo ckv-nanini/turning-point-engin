@@ -181,8 +181,8 @@ export function ActionSatellites({
   const [linkedTpIds, setLinkedTpIds] = useState(new Set());
   const [feedback, setFeedback] = useState(null);
   
-  // Memoize orbPosition to prevent unnecessary re-renders
-  const orbPosition = useMemo(() => orb?.position || { x: 0, y: 0 }, [orb?.position?.x, orb?.position?.y]);
+  // Get orb position and id
+  const orbPosition = orb?.position || { x: 0, y: 0 };
   const orbId = orb?.id;
   
   // Find orb under drag point
