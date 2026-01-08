@@ -12,6 +12,7 @@ import { TPOverlay } from './TPOverlay';
 import { CaseToken } from './CaseToken';
 import { ActionSatellites } from './ActionSatellites';
 import { TitleTooltip } from './TitleTooltip';
+import { SourceSelector } from './SourceSelector';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
