@@ -74,7 +74,6 @@ def generate_explanation(tp: Dict[str, Any], rank: int, case_signals: set) -> st
     overlap = case_signals & signal_keywords
     
     if overlap and len(overlap) > 0:
-        sample = list(overlap)[:2]
         return f"{title} relates to themes present in your case context."
     elif conditions:
         return f"{title} addresses conditions that may be relevant to explore."
@@ -87,7 +86,6 @@ def generate_why_now(tp: Dict[str, Any], case_signals: set, current_tp: Dict[str
     Generate 1-2 sentence explanation for why this TP should be considered now.
     """
     title = tp.get("title", "This turning point")
-    core_claim = tp.get("core_claim", "")
     
     if current_tp:
         current_title = current_tp.get("title", "the current turning point")
