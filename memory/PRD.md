@@ -82,16 +82,22 @@ Build the foundational backend and data model for Turning Point Engine:
 - [x] Phase 1 core data model
 - [x] Phase 1.5 billing system
 - [x] Phase 2 reasoning engines
+- [x] Phase 3A orb motion & rendering
+- [x] Phase 3B interaction ladder + TP overlay
+- [x] Phase 3C case token, satellites, engine wiring
 
 ### P1 (Next)
 - [ ] Run all migrations (001-004) in Supabase
 - [ ] End-to-end test with real data
-- [ ] LLM-assisted explanation generation (optional enhancement)
+- [ ] Source switching mechanics (Phase 3C remaining)
+- [ ] Phase 4: Bottom Sheet + Expand + Apply
 
 ### P2 (Medium Priority)
 - [ ] Global scope optimization for suggest-next
 - [ ] Advanced cycle detection
 - [ ] Confidence-based filtering
+- [ ] Phase 5: Visual Encoding (colors, halos, badges)
+- [ ] Phase 6: Motion polish, sound, semantic zoom
 
 ## Key Files - Phase 2
 - `/app/backend/migrations/004_reasoning_engines.sql`
