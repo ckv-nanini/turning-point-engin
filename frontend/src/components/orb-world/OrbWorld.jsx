@@ -699,8 +699,9 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   
   // Demo source switch handler
   const handleDemoSourceChange = useCallback((newArtifactId, initialTpId) => {
-    // Clear selection (closes overlay, removes satellites)
+    // Clear selection and close sheet (locked rule B)
     setSelectedOrbId(null);
+    setSheetState(SHEET_STATE.HIDDEN);
     setTooltipOrb(null);
     setHighlightedOrbIds([]);
     
