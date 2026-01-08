@@ -377,7 +377,7 @@ class ReasoningEnginesAPITester:
 
 def main():
     """Main test runner"""
-    tester = TurningPointAPITester()
+    tester = ReasoningEnginesAPITester()
     results = tester.run_all_tests()
     
     # Return appropriate exit code
