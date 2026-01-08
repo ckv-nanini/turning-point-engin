@@ -55,6 +55,38 @@ Build the foundational backend and data model for Turning Point Engine:
 - [x] GET /api/engines/runs
 - [x] 21/21 engine unit tests passing
 
+### Phase 3 - Orb World (2025-01-08)
+#### Phase 3A: Motion & Rendering
+- [x] MotionEngine.js - deterministic orbital calculations
+- [x] OrbRenderer.jsx - renders orbs at computed positions
+- [x] 4 orbital rings (core, primary, secondary, edge) by centrality_band
+- [x] Soft angular separation within rings
+- [x] requestAnimationFrame-driven animation
+
+#### Phase 3B: Interaction Ladder + TP Overlay
+- [x] Device-agnostic interaction ladder
+  - Desktop hover = title tooltip
+  - Mobile first tap = title tooltip (auto-dismiss ~1.8s)
+  - Desktop click / mobile second tap = open TP
+- [x] TitleTooltip.jsx component
+- [x] TPOverlay.jsx - shows equalized TP fields only:
+  - title, confidence_band, centrality_band
+  - core_claim, mechanism_vector, conditions
+  - signals, actions, contraindications
+- [x] Expand button (stub - Phase 4 feature)
+
+#### Phase 3C: Case Token, Satellites, Engine Wiring
+- [x] CaseToken.jsx - draggable token at bottom
+  - Drag-drop onto TP creates Case→TP link via /api/threads
+  - Prevents duplicate links
+  - Logs case_event: case_tp_linked
+- [x] ActionSatellites.jsx - 3 satellites on TP selection:
+  - Link ball (violet) - drag to create TP→TP link
+  - Interact ball (cyan) - textbox, logs tp_interaction_submitted
+  - Suggest-next ball (amber) - calls POST /api/engines/suggest-next, highlights top 3
+- [x] Extended EventType enum with Phase 3 events
+- [ ] Source switching (partially implemented - needs completion)
+
 ## Critical Rules (PHASE 2)
 ✅ Only canonical equalized Turning Points may be used for ranking
 ❌ Never use tp_candidates for ranking
