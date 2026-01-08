@@ -457,24 +457,64 @@ export function BottomSheet({
           </div>
         )}
         
-        {/* Footer with Expand button */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 bg-zinc-900 border-t border-zinc-800">
-          <button
-            className="w-full px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
-            onClick={handleExpand}
-            data-testid="sheet-expand-btn"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-            </svg>
-            {state === SHEET_STATE.PEEK ? 'Expand Details' : 'Generate Expanded Analysis'}
-          </button>
-          {state === SHEET_STATE.EXPANDED && (
-            <p className="text-xs text-zinc-600 text-center mt-2">
-              LLM-powered expansion available in Phase 4B
-            </p>
-          )}
-        </div>
+        {/* Footer with Expand/Apply buttons */}
+        {!showApplyPanel && (
+          <div className="absolute bottom-0 left-0 right-0 p-3 bg-zinc-900 border-t border-zinc-800">
+            <div className="flex gap-2">
+              {/* Expand button */}
+              <button
+                className={`flex-1 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2 ${
+                  isExpanding 
+                    ? 'bg-zinc-700 text-zinc-400 cursor-wait'
+                    : expandedContent
+                    ? 'bg-violet-900/30 text-violet-300 border border-violet-700/50'
+                    : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
+                }`}
+                onClick={handleExpand}
+                disabled={isExpanding || (state === SHEET_STATE.EXPANDED && expandedContent)}
+                data-testid="sheet-expand-btn"
+              >
+                {isExpanding ? (
+                  <>
+                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    Expanding...
+                  </>
+                ) : expandedContent ? (
+                  <>
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    Expanded
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                    </svg>
+                    {state === SHEET_STATE.PEEK ? 'Expand Details' : 'Generate Expansion'}
+                  </>
+                )}
+              </button>
+              
+              {/* Apply button (only in Expanded state with caseId) */}
+              {state === SHEET_STATE.EXPANDED && caseId && (
+                <button
+                  className="flex-1 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                  onClick={handleApplyClick}
+                  data-testid="sheet-apply-btn"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  Apply to Case
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </>
   );
