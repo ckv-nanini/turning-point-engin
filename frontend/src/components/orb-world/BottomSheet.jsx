@@ -86,7 +86,7 @@ function FieldList({ items, color = 'text-zinc-300' }) {
 /**
  * TPContent - Renders equalized TP fields for both Peek and Expanded states
  */
-function TPContent({ tp, state }) {
+function TPContent({ tp, state, expandedContent }) {
   if (!tp) return null;
   
   const {
@@ -102,6 +102,7 @@ function TPContent({ tp, state }) {
   } = tp;
   
   const isPeek = state === SHEET_STATE.PEEK;
+  const hasExpanded = expandedContent && expandedContent.explanation;
   
   return (
     <div className="px-4 pb-4">
@@ -113,6 +114,11 @@ function TPContent({ tp, state }) {
         <div className="flex gap-2 flex-wrap">
           <Badge label="confidence" value={confidence_band || 'low'} colorMap={CONFIDENCE_COLORS} />
           <Badge label="centrality" value={centrality_band || 'edge'} colorMap={CENTRALITY_COLORS} />
+          {hasExpanded && (
+            <span className="px-2 py-0.5 rounded border text-xs font-medium text-violet-400 bg-violet-400/10 border-violet-400/30">
+              expanded
+            </span>
+          )}
         </div>
       </div>
       
@@ -130,8 +136,31 @@ function TPContent({ tp, state }) {
         </div>
       )}
       
-      {/* Expanded state shows all fields */}
-      {!isPeek && (
+      {/* LLM-generated expanded content (Phase 4B) */}
+      {!isPeek && hasExpanded && (
+        <>
+          <FieldSection label="Expanded Explanation" color="text-violet-300">
+            <p className="text-sm text-violet-200 leading-relaxed whitespace-pre-wrap">
+              {expandedContent.explanation}
+            </p>
+          </FieldSection>
+          
+          {expandedContent.key_insights && expandedContent.key_insights.length > 0 && (
+            <FieldSection label="Key Insights" color="text-emerald-300">
+              <FieldList items={expandedContent.key_insights} color="text-emerald-300" />
+            </FieldSection>
+          )}
+          
+          {expandedContent.provenance_summary && (
+            <div className="mb-4 p-2 bg-zinc-800/50 rounded text-xs text-zinc-500">
+              📚 {expandedContent.provenance_summary}
+            </div>
+          )}
+        </>
+      )}
+      
+      {/* Expanded state shows all fields (when no LLM expansion yet) */}
+      {!isPeek && !hasExpanded && (
         <>
           <FieldSection label="Mechanism Vector" color="text-cyan-300">
             <FieldList items={mechanism_vector} color="text-cyan-300" />
