@@ -274,6 +274,36 @@ frontend:
         agent: "testing"
         comment: "✅ VERIFIED: Source switching working perfectly. Dropdown shows 3 options (PDF, DOCX, TXT) with checkmarks. State clearing works - overlay closes, satellites disappear, new source name displayed. Initial TP suggestion highlighting works. Toast feedback 'Source switched (Demo)' appears. Switch back functionality confirmed. All Phase 3C requirements met."
 
+  - task: "Bottom Sheet UI (Phase 4A)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/orb-world/BottomSheet.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ VERIFIED: Phase 4A Bottom Sheet UI fully functional and replaces TP Overlay:
+          
+          BOTTOM SHEET STATES:
+          - Hidden → Peek: Click orb opens sheet in Peek state (280px height)
+          - Peek Content: Title, confidence/centrality badges, CORE CLAIM, hint text, "Expand Details" button
+          - Peek → Expanded: Click "Expand Details" expands to full height (85vh)
+          - Expanded Content: ALL 6 equalized TP fields (CORE CLAIM, MECHANISM VECTOR, CONDITIONS, SIGNALS, ACTIONS, CONTRAINDICATIONS)
+          - Button Text Changes: "Expand Details" → "Generate Expanded Analysis"
+          - Phase 4B Message: "LLM-powered expansion available in Phase 4B"
+          - Expanded → Hidden: Escape key closes sheet
+          - Close Button: X button closes sheet from any state
+          
+          INTEGRATION:
+          - Source Switch Closes Sheet: Switching source properly closes bottom sheet
+          - Phase 3 Interactions: Case token, source selector, action satellites (3 satellites: cyan, amber, violet) all working
+          - Drag Handle: Present for future functionality
+          
+          All Phase 4A requirements successfully implemented and tested.
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
