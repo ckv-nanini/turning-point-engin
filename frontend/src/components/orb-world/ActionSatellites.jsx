@@ -6,7 +6,7 @@
  * 2. Interact ball → anchored textbox for interaction
  * 3. Suggest-next ball → calls suggest-next engine
  */
-import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 
 // Satellite configuration
 const SATELLITE_CONFIG = {
