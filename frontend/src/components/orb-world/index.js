@@ -4,7 +4,7 @@
  * Phase 3: Complete Orb World Mechanics
  * - Motion & Rendering (3A)
  * - Interaction Ladder + TP Overlay (3B)
- * - Case Token, Satellites, Engine Wiring (3C)
+ * - Case Token, Satellites, Engine Wiring, Source Switching (3C)
  */
 import OrbWorld, { OrbWorldDemo } from './OrbWorld';
 import OrbRenderer, { Orb, CenterDot, OrbitalRings } from './OrbRenderer';
@@ -13,6 +13,7 @@ import TPOverlay from './TPOverlay';
 import TitleTooltip from './TitleTooltip';
 import CaseToken from './CaseToken';
 import ActionSatellites from './ActionSatellites';
+import SourceSelector from './SourceSelector';
 
 export { 
   OrbWorld, 
@@ -27,7 +28,8 @@ export {
   TPOverlay,
   TitleTooltip,
   CaseToken,
-  ActionSatellites
+  ActionSatellites,
+  SourceSelector
 };
 
 export default OrbWorld;
