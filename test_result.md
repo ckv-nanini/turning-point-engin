@@ -220,11 +220,11 @@ frontend:
 
   - task: "Action Satellites (Phase 3C)"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/src/components/orb-world/ActionSatellites.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
@@ -233,6 +233,9 @@ frontend:
           1. Link ball (violet) - drag to another TP for TP->TP link
           2. Interact ball (cyan) - opens textbox, Enter submits, logs tp_interaction_submitted
           3. Suggest-next ball (amber) - calls /api/engines/suggest-next, highlights top 3
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL: Satellites appear correctly (3 satellites with proper colors). Suggest-next shows status update but no visual highlighting. Interact textbox works but no feedback toast. Link drag-drop works but no feedback toasts. All satellite interactions lack proper user feedback."
 
 metadata:
   created_by: "main_agent"
