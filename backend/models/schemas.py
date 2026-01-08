@@ -151,6 +151,7 @@ class TurningPointCreate(BaseModel):
     confidence_band: ConfidenceBand = ConfidenceBand.LOW
     centrality_band: CentralityBand = CentralityBand.EDGE
     provenance: Optional[ProvenanceInput] = None
+    artifact_id: Optional[str] = None  # Link to source artifact
 
 
 class TurningPointResponse(BaseModel):
