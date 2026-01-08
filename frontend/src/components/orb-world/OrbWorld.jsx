@@ -297,6 +297,50 @@ export function OrbWorld({
     }
   }, [selectedOrbId, caseId, artifactId, token]);
   
+  /**
+   * Handle source switching - Phase 3C core functionality
+   * 
+   * On source switch:
+   * - Clears selection (closes overlay, removes satellites)
+   * - Loads new artifact TPs (via useTurningPoints hook)
+   * - Subtly highlights initial TP suggestion
+   */
+  const handleSourceChange = useCallback((newArtifactId, initialTpId) => {
+    // Step 1: Clear current selection (closes overlay, removes satellites)
+    setSelectedOrbId(null);
+    setTooltipOrb(null);
+    setHighlightedOrbIds([]);
+    
+    // Step 2: Update artifact ID (triggers TP reload via useTurningPoints hook)
+    setArtifactId(newArtifactId);
+    
+    // Step 3: Highlight initial TP suggestion after orbs load
+    if (initialTpId) {
+      // Delay to allow new TPs to load and render
+      setTimeout(() => {
+        setHighlightedOrbIds([initialTpId]);
+        // Auto-clear after 5 seconds
+        setTimeout(() => setHighlightedOrbIds([]), 5000);
+      }, 500);
+    }
+    
+    // Notify parent
+    if (onSourceSwitch) {
+      onSourceSwitch(newArtifactId, initialTpId);
+    }
+  }, [onSourceSwitch]);
+  
+  // Sync with prop changes (if parent changes artifactId externally)
+  useEffect(() => {
+    if (initialArtifactId !== artifactId) {
+      setArtifactId(initialArtifactId);
+      // Clear selection on external artifact change
+      setSelectedOrbId(null);
+      setTooltipOrb(null);
+      setHighlightedOrbIds([]);
+    }
+  }, [initialArtifactId]); // Intentionally excluding artifactId to avoid loop
+  
   // Empty state
   if (!artifactId) {
     return (
