@@ -120,6 +120,21 @@ backend:
       - working: true
         agent: "main"
         comment: "Existing Phase 2 implementation - /api/engines/initial-tp and /api/engines/suggest-next endpoints"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: POST /api/engines/suggest-next endpoint exists and properly accepts required Phase 3 parameters (caseId, artifactId, currentTurningPointId, scope). Returns recommendations array structure as expected. Authentication required (401 response). All reasoning engine endpoints working correctly."
+
+  - task: "Turning Points API (existing)"
+    implemented: true
+    working: true
+    file: "/app/backend/routers/turning_points.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: GET /api/turning-points endpoint exists and returns canonical equalized TPs with required fields (title, confidence_band, centrality_band, core_claim, mechanism_vector, conditions, signals, actions, contraindications). Authentication required as expected (401 response)."
 
   - task: "Case Events API (extended)"
     implemented: true
