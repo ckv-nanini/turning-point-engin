@@ -138,6 +138,15 @@ Build the foundational backend and data model for Turning Point Engine:
 - `/app/backend/routers/engines.py` - API endpoints
 - `/app/backend/tests/test_engines.py` - 21 unit tests
 
+## Key Files - Phase 3
+- `/app/frontend/src/components/orb-world/OrbWorld.jsx` - Main container + OrbWorldDemo
+- `/app/frontend/src/components/orb-world/MotionEngine.js` - Deterministic orbital calculations
+- `/app/frontend/src/components/orb-world/OrbRenderer.jsx` - Orb rendering + rings
+- `/app/frontend/src/components/orb-world/TitleTooltip.jsx` - Hover tooltip
+- `/app/frontend/src/components/orb-world/TPOverlay.jsx` - Equalized TP fields panel
+- `/app/frontend/src/components/orb-world/CaseToken.jsx` - Draggable case linking
+- `/app/frontend/src/components/orb-world/ActionSatellites.jsx` - Link/Interact/Suggest satellites
+
 ## API Endpoints Summary
 - Auth: signup, signin, signout, me
 - Projects: CRUD
