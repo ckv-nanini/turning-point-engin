@@ -1,7 +1,10 @@
 # Turning Point Engine - PRD
 
 ## Original Problem Statement
-Build the foundational backend and data model for a system called Turning Point Engine. Phase 1: Core data model + API logic. Phase 1.5: Wallet + Per-Case Budget Cap.
+Build the foundational backend and data model for Turning Point Engine:
+- Phase 1: Core data model + API logic
+- Phase 1.5: Wallet + Per-Case Budget Cap
+- Phase 2: Reasoning Engines (Initial TP Selector + Suggest-Next)
 
 ## User Personas
 1. **Knowledge Worker** - Uploads books/PDFs/transcripts, extracts insights
@@ -14,8 +17,8 @@ Build the foundational backend and data model for a system called Turning Point 
 - TP Candidates are LLM-extracted and untrusted
 - Turning Points must pass through non-bypassable Equalizer
 - Cases persist reasoning context across artifacts
-- All events logged immutably
-- **Phase 1.5**: Per-case budget cap of 300 cents ($3)
+- Per-case budget cap of 300 cents ($3)
+- **Phase 2**: Deterministic reasoning engines for TP selection
 
 ## What's Been Implemented
 
@@ -24,77 +27,88 @@ Build the foundational backend and data model for a system called Turning Point 
 - [x] Supabase integration (Auth + PostgreSQL + Storage)
 - [x] SQL migrations with RLS policies (001, 002)
 - [x] Text chunking service (~1000 tokens, 150-200 overlap)
-- [x] Provider-agnostic LLM adapter (OpenAI/Anthropic/Gemini)
+- [x] Provider-agnostic LLM adapter
 - [x] Automatic Equalizer (non-bypassable)
-- [x] TP Candidate extraction service
 - [x] All CRUD endpoints for 8 tables
-- [x] Case events (append-only)
 
 ### Phase 1.5 (2025-01-08)
-- [x] New `profiles` table (user_id, wallet_balance_cents)
-- [x] New `usage_ledger` table (append-only cost tracking)
-- [x] Extended `cases` table (budget_cap_cents=300, budget_spent_cents, budget_status)
-- [x] SECURITY DEFINER RPCs: authorize_usage, finalize_usage, get_case_budget
-- [x] Cost calculator service (token-based pricing per model)
-- [x] Billing service (authorize→LLM→finalize pattern)
-- [x] BilledLLMWrapper for enforced billing
-- [x] New /api/billing/* endpoints
-- [x] New /api/candidates/extract-billed endpoint
-- [x] SQL migration 003_billing_phase_1_5.sql
+- [x] profiles table (user wallet)
+- [x] usage_ledger table (append-only cost tracking)
+- [x] Extended cases table (budget_cap_cents, budget_spent_cents, budget_status)
+- [x] SECURITY DEFINER RPCs: authorize_usage, finalize_usage
+- [x] Cost calculator service (token-based pricing)
+- [x] Billing service (authorize→finalize pattern)
+- [x] /api/billing/* endpoints
 - [x] 14/14 billing unit tests passing
 
-### API Endpoints Implemented
-- Auth: signup, signin, signout, me
-- Projects: CRUD
-- Artifacts: upload, list, get, activate, delete
-- Chunks: list, get
-- Candidates: extract, **extract-billed** (NEW), list, get, delete
-- Turning Points: promote, create, list, get, delete
-- Cases: CRUD (now with budget fields)
-- Threads: CRUD
-- Events: create, list, get
-- **Billing**: summary, usage, cases/{id}/budget, authorize, finalize (NEW)
+### Phase 2 (2025-01-08)
+- [x] turning_points.artifact_id column (link TPs to source artifact)
+- [x] cases.active_artifact_id column (track active artifact per case)
+- [x] engine_runs table (audit trail with ranking_trace)
+- [x] tp_links table (for cycle avoidance)
+- [x] SQL migration 004_reasoning_engines.sql
+- [x] Scoring service with deterministic ranking
+- [x] Initial TP Selector (Engine A)
+- [x] Suggest-Next TP Engine (Engine B)
+- [x] POST /api/engines/initial-tp
+- [x] POST /api/engines/suggest-next
+- [x] GET /api/engines/runs
+- [x] 21/21 engine unit tests passing
+
+## Critical Rules (PHASE 2)
+✅ Only canonical equalized Turning Points may be used for ranking
+❌ Never use tp_candidates for ranking
+❌ Never create new Turning Points during ranking
+❌ Never "invent" links or facts during ranking
 
 ## Database Schema
-9 tables with full RLS:
-- `profiles` - User wallet (NEW)
+11 tables with full RLS:
+- `profiles` - User wallet
 - `projects` - Groups artifacts and cases
 - `artifacts` - Source documents
 - `artifact_chunks` - Ordered, immutable chunks
 - `tp_candidates` - LLM-extracted (untrusted)
-- `turning_points` - Canonical (equalized)
-- `cases` - Reasoning contexts (now with budget)
+- `turning_points` - Canonical (equalized) + artifact_id
+- `cases` - Reasoning contexts + active_artifact_id + budget
 - `tp_threads` - Case + TP + conclusions
 - `case_events` - Append-only event log
-- `usage_ledger` - Append-only cost tracking (NEW)
+- `usage_ledger` - Append-only cost tracking
+- `engine_runs` - Audit trail for reasoning engines
+- `tp_links` - Explicit relationships for cycle avoidance
 
 ## Prioritized Backlog
 
-### P0 (Critical - Completed)
+### P0 (Completed)
+- [x] Phase 1 core data model
 - [x] Phase 1.5 billing system
-- [x] Non-bypassable budget cap enforcement
-- [x] SECURITY DEFINER RPCs
+- [x] Phase 2 reasoning engines
 
-### P1 (High Priority - Next)
-- [ ] User configures Supabase credentials
-- [ ] Run SQL migrations in Supabase (001, 002, 003)
-- [ ] End-to-end test with real Supabase
+### P1 (Next)
+- [ ] Run all migrations (001-004) in Supabase
+- [ ] End-to-end test with real data
+- [ ] LLM-assisted explanation generation (optional enhancement)
 
 ### P2 (Medium Priority)
-- [ ] PDF extraction improvements
-- [ ] Batch candidate extraction with progress
-- [ ] Wallet top-up functionality
+- [ ] Global scope optimization for suggest-next
+- [ ] Advanced cycle detection
+- [ ] Confidence-based filtering
 
-## Tech Stack
-- Backend: FastAPI (Python)
-- Database: Supabase (PostgreSQL + RLS)
-- Auth: Supabase Auth (email/password)
-- Storage: Supabase Storage
-- LLM: Provider-agnostic (OpenAI default)
+## Key Files - Phase 2
+- `/app/backend/migrations/004_reasoning_engines.sql`
+- `/app/backend/services/scoring.py` - Deterministic scoring
+- `/app/backend/services/engines.py` - Engine implementations
+- `/app/backend/routers/engines.py` - API endpoints
+- `/app/backend/tests/test_engines.py` - 21 unit tests
 
-## Key Files
-- `/app/backend/migrations/003_billing_phase_1_5.sql` - Billing schema
-- `/app/backend/services/billing.py` - Billing service
-- `/app/backend/services/cost_calculator.py` - Token pricing
-- `/app/backend/routers/billing.py` - Billing API
-- `/app/backend/tests/test_billing.py` - Billing tests
+## API Endpoints Summary
+- Auth: signup, signin, signout, me
+- Projects: CRUD
+- Artifacts: upload, list, get, activate, delete
+- Chunks: list, get
+- Candidates: extract, extract-billed, list, get, delete
+- Turning Points: promote, create, list, get, delete
+- Cases: CRUD (with budget + active_artifact_id)
+- Threads: CRUD
+- Events: create, list, get
+- Billing: summary, usage, budget, authorize, finalize
+- **Engines**: initial-tp, suggest-next, runs
