@@ -163,10 +163,12 @@ Build the foundational backend and data model for Turning Point Engine:
 - `/app/frontend/src/components/orb-world/MotionEngine.js` - Deterministic orbital calculations
 - `/app/frontend/src/components/orb-world/OrbRenderer.jsx` - Orb rendering + rings
 - `/app/frontend/src/components/orb-world/TitleTooltip.jsx` - Hover tooltip
-- `/app/frontend/src/components/orb-world/TPOverlay.jsx` - Equalized TP fields panel
 - `/app/frontend/src/components/orb-world/CaseToken.jsx` - Draggable case linking
 - `/app/frontend/src/components/orb-world/ActionSatellites.jsx` - Link/Interact/Suggest satellites
 - `/app/frontend/src/components/orb-world/SourceSelector.jsx` - Source switching dropdown
+
+## Key Files - Phase 4A
+- `/app/frontend/src/components/orb-world/BottomSheet.jsx` - 3-state bottom sheet (Hidden/Peek/Expanded)
 
 ## API Endpoints Summary
 - Auth: signup, signin, signout, me
