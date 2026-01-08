@@ -205,15 +205,18 @@ frontend:
 
   - task: "Case Token (Phase 3C)"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/src/components/orb-world/CaseToken.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Draggable case token at bottom. Drag-drop onto TP creates Case->TP link via /api/threads. Prevents duplicates. Shows feedback toast"
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL: Case token is visible and draggable, but feedback toasts are not appearing. Drag-drop functionality appears to work but no visual feedback (success/duplicate toasts) is shown to user."
 
   - task: "Action Satellites (Phase 3C)"
     implemented: true
