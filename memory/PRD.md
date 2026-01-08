@@ -128,7 +128,6 @@ Build the foundational backend and data model for Turning Point Engine:
 ### P1 (Next)
 - [ ] Run all migrations (001-004) in Supabase
 - [ ] End-to-end test with real data
-- [ ] Source switching mechanics (Phase 3C remaining)
 - [ ] Phase 4: Bottom Sheet + Expand + Apply
 
 ### P2 (Medium Priority)
