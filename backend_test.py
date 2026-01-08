@@ -335,17 +335,18 @@ class ReasoningEnginesAPITester:
     def run_all_tests(self) -> Dict[str, Any]:
         """Run all backend tests"""
         self.log("\n" + "="*80)
-        self.log("TURNING POINT ENGINE - PHASE 1.5 BILLING BACKEND TESTS")
+        self.log("TURNING POINT ENGINE - PHASE 2 REASONING ENGINES BACKEND TESTS")
         self.log("="*80 + "\n")
         
         results = {
             "test_root_endpoint": self.test_root_endpoint(),
             "test_health_endpoint": self.test_health_endpoint(),
-            "test_cost_calculator": self.test_cost_calculator_logic(),
-            "test_budget_enforcement": self.test_budget_enforcement_logic(),
-            "test_idempotency": self.test_idempotency(),
+            "test_scoring_service": self.test_scoring_service_deterministic(),
+            "test_artifact_filtering": self.test_artifact_filtering(),
+            "test_recent_path_exclusion": self.test_recent_path_exclusion(),
+            "test_loop_avoidance": self.test_loop_avoidance(),
             "test_endpoint_existence": self.test_endpoint_existence(),
-            "test_auth_required": self.test_billing_endpoints_without_auth()
+            "test_auth_required": self.test_engines_endpoints_without_auth()
         }
         
         # Summary
