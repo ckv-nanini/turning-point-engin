@@ -317,13 +317,14 @@ export function OrbWorld({
    * Handle source switching - Phase 3C core functionality
    * 
    * On source switch:
-   * - Clears selection (closes overlay, removes satellites)
+   * - Clears selection (closes sheet, removes satellites)
    * - Loads new artifact TPs (via useTurningPoints hook)
    * - Subtly highlights initial TP suggestion
    */
   const handleSourceChange = useCallback((newArtifactId, initialTpId) => {
-    // Step 1: Clear current selection (closes overlay, removes satellites)
+    // Step 1: Clear current selection and close sheet (locked rule B)
     setSelectedOrbId(null);
+    setSheetState(SHEET_STATE.HIDDEN);
     setTooltipOrb(null);
     setHighlightedOrbIds([]);
     
