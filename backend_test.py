@@ -75,7 +75,7 @@ class ReasoningEnginesAPITester:
             return False, {"error": str(e)}
 
     def test_root_endpoint(self) -> bool:
-        """Test GET /api - should return phase 1.5 with billing_enabled"""
+        """Test GET /api - should return phase 2 with reasoning_engines array"""
         success, response = self.run_test(
             "API Root Endpoint",
             "GET",
@@ -84,17 +84,24 @@ class ReasoningEnginesAPITester:
         )
         
         if success:
-            # Verify phase 1.5 and billing enabled
-            if response.get("phase") == "1.5" and response.get("features", {}).get("billing_enabled") is True:
-                self.log("✅ Phase 1.5 with billing enabled confirmed")
+            # Verify phase 2 and reasoning engines
+            phase = response.get("phase")
+            features = response.get("features", {})
+            reasoning_engines = features.get("reasoning_engines", [])
+            
+            if (phase == "2" and 
+                isinstance(reasoning_engines, list) and 
+                "initial_tp" in reasoning_engines and 
+                "suggest_next" in reasoning_engines):
+                self.log("✅ Phase 2 with reasoning_engines confirmed")
                 return True
             else:
-                self.log(f"❌ Expected phase 1.5 with billing_enabled, got: {response}")
+                self.log(f"❌ Expected phase 2 with reasoning_engines ['initial_tp', 'suggest_next'], got: phase={phase}, engines={reasoning_engines}")
                 return False
         return False
 
     def test_health_endpoint(self) -> bool:
-        """Test GET /api/health - should show billing_enabled: true, default_budget_cap_cents: 300"""
+        """Test GET /api/health - should show reasoning_engines endpoints"""
         success, response = self.run_test(
             "Health Check Endpoint",
             "GET",
@@ -103,15 +110,19 @@ class ReasoningEnginesAPITester:
         )
         
         if success:
-            # Verify billing configuration
-            billing_enabled = response.get("billing_enabled")
-            budget_cap = response.get("default_budget_cap_cents")
+            # Verify reasoning engines configuration
+            reasoning_engines = response.get("reasoning_engines", {})
             
-            if billing_enabled is True and budget_cap == 300:
-                self.log("✅ Health check shows correct billing configuration")
+            expected_engines = {
+                "initial_tp": "POST /api/engines/initial-tp",
+                "suggest_next": "POST /api/engines/suggest-next"
+            }
+            
+            if reasoning_engines == expected_engines:
+                self.log("✅ Health check shows correct reasoning engines endpoints")
                 return True
             else:
-                self.log(f"❌ Expected billing_enabled=true, default_budget_cap_cents=300, got: billing_enabled={billing_enabled}, budget_cap={budget_cap}")
+                self.log(f"❌ Expected reasoning_engines={expected_engines}, got: {reasoning_engines}")
                 return False
         return False
 
