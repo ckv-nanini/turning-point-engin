@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Backend API Testing for Phase 1.5 Billing System
-Tests all billing endpoints and cost calculation logic
+Backend API Testing for Phase 2 Reasoning Engines
+Tests all reasoning engine endpoints and their authentication requirements
 """
 import requests
 import sys
@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime
 from typing import Dict, Any, Optional
 
-class TurningPointAPITester:
+class ReasoningEnginesAPITester:
     def __init__(self, base_url="https://turning-point-engine.preview.emergentagent.com"):
         self.base_url = base_url
         self.token = None
