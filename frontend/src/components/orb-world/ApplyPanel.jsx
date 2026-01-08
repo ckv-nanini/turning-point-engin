@@ -26,8 +26,11 @@ function useLinkCheck(caseId, tpId, token) {
   
   useEffect(() => {
     if (!caseId || !tpId || !token) {
-      setState({ loading: false, linked: false, threadId: null, message: 'Setup required' });
-      return;
+      // Use timeout to avoid sync setState in effect
+      const timeoutId = setTimeout(() => {
+        setState({ loading: false, linked: false, threadId: null, message: 'Setup required' });
+      }, 0);
+      return () => clearTimeout(timeoutId);
     }
     
     let cancelled = false;
