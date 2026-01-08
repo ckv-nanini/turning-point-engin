@@ -217,18 +217,18 @@ class ReasoningEngines:
         output_data: Dict[str, Any],
         ranking_trace: Dict[str, Any]
     ) -> str:
-        """Store engine run for audit trail"""
-        run_id = str(uuid.uuid4())
-        
-        self.client.table("engine_runs").insert({
-            "id": run_id,
-            "case_id": case_id,
-            "artifact_id": artifact_id,
-            "engine": engine,
-            "input": input_data,
-            "output": output_data,
-            "ranking_trace": ranking_trace,
-            "created_at": datetime.now(timezone.utc).isoformat()
+        """
+        Store engine run for audit trail.
+        Uses service role client to bypass RLS.
+        """
+        return log_engine_run(
+            case_id=case_id,
+            engine=engine,
+            input_data=input_data,
+            output_data=output_data,
+            ranking_trace=ranking_trace,
+            artifact_id=artifact_id
+        )
         }).execute()
         
         return run_id
