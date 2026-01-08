@@ -656,6 +656,28 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     setTimeout(() => setHighlightedOrbIds([]), 5000);
   }, [orbs, selectedOrbId]);
   
+  // Demo source switch handler
+  const handleDemoSourceChange = useCallback((newArtifactId, initialTpId) => {
+    // Clear selection (closes overlay, removes satellites)
+    setSelectedOrbId(null);
+    setTooltipOrb(null);
+    setHighlightedOrbIds([]);
+    
+    // Update artifact
+    setCurrentArtifactId(newArtifactId);
+    
+    // In demo, simulate initial TP highlight (random orb)
+    setTimeout(() => {
+      if (orbs.length > 0) {
+        const randomOrb = orbs[Math.floor(Math.random() * Math.min(orbs.length, 3))];
+        if (randomOrb) {
+          setHighlightedOrbIds([randomOrb.id]);
+          setTimeout(() => setHighlightedOrbIds([]), 5000);
+        }
+      }
+    }, 500);
+  }, [orbs]);
+  
   return (
     <div 
       ref={containerRef}
