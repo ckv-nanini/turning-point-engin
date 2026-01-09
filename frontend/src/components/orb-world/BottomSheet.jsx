@@ -391,10 +391,10 @@ export function BottomSheet({
         />
       )}
       
-      {/* Sheet */}
+      {/* Sheet - Phase 5: Warm neutral styling */}
       <div
         ref={sheetRef}
-        className={`absolute bottom-0 left-0 right-0 bg-zinc-900 rounded-t-2xl shadow-2xl z-50 transition-all duration-300 ${
+        className={`absolute bottom-0 left-0 right-0 bottom-sheet-p5 rounded-t-2xl z-50 transition-all duration-300 ${
           isDragging ? 'transition-none' : ''
         }`}
         style={{
