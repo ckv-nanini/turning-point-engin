@@ -790,8 +790,12 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   return (
     <div 
       ref={containerRef}
-      className="relative bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden"
-      style={{ width, height }}
+      className="relative orb-world-bg rounded-xl overflow-hidden"
+      style={{ 
+        width, 
+        height,
+        border: `1px solid ${BACKGROUND.border}`
+      }}
       data-testid="orb-world-demo"
       onClick={(e) => {
         if (e.target === containerRef.current) {
@@ -818,6 +822,9 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         selectedId={selectedOrbId}
         hoveredId={hoveredOrbId}
         highlightedIds={highlightedOrbIds}
+        highlightRanks={highlightRanks}
+        visitedIds={visitedOrbIds}
+        linkedCaseIds={linkedCaseOrbIds}
         onHover={handleOrbHover}
         onClick={handleOrbClick}
       />
@@ -841,13 +848,15 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         />
       )}
       
-      {/* Demo case token */}
+      {/* Demo case token - Phase 5: Track linked orbs */}
       <CaseToken
         caseId="demo-case"
         token={null}
         containerRef={containerRef}
         orbs={orbs}
-        onLinkCreated={() => {}}
+        onLinkCreated={(tpId) => {
+          setLinkedCaseOrbIds(prev => new Set([...prev, tpId]));
+        }}
         isDemo={true}
       />
       
@@ -864,7 +873,11 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         isDemo={true}
       />
       
-      <div className="absolute bottom-2 left-2 text-xs text-zinc-600 z-30">
+      {/* Phase 5: Warm muted stats overlay */}
+      <div 
+        className="absolute bottom-2 left-2 text-xs z-30"
+        style={{ color: 'rgba(180, 160, 130, 0.4)' }}
+      >
         Demo Mode · {orbs.length} TPs {highlightedOrbIds.length > 0 && '· Suggestions highlighted'}
       </div>
     </div>
