@@ -113,3 +113,41 @@ code {
         border-bottom-color: inherit;
     }
 }
+
+/* Phase 5: Visual Encoding - Orb World Styles */
+
+/* Center dot breathing animation - 12s cycle, subtle */
+@keyframes centerBreathing {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.85;
+    }
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+/* Suggestion highlight pulse */
+@keyframes suggestionPulse {
+    0%, 100% {
+        box-shadow: 0 0 12px 4px rgba(200, 180, 150, 0.2);
+    }
+    50% {
+        box-shadow: 0 0 18px 6px rgba(200, 180, 150, 0.35);
+    }
+}
+
+/* Orb World warm parchment background with subtle noise */
+.orb-world-bg {
+    background-color: #1a1915;
+    background-image: 
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* Bottom sheet Phase 5 styling */
+.bottom-sheet-p5 {
+    background: linear-gradient(180deg, #1f1d18 0%, #1a1815 100%);
+    border-top: 1px solid rgba(139, 119, 92, 0.2);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3), 0 -1px 6px rgba(0, 0, 0, 0.2);
+}
