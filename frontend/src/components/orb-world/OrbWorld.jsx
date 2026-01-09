@@ -980,37 +980,50 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         />
       )}
       
-      {/* Demo case token - Phase 5: Track linked orbs */}
-      <CaseToken
-        caseId="demo-case"
-        token={null}
-        containerRef={containerRef}
-        orbs={orbs}
-        onLinkCreated={(tpId) => {
-          setLinkedCaseOrbIds(prev => new Set([...prev, tpId]));
-        }}
-        isDemo={true}
-      />
+      {/* Demo case token - Phase 5: Track linked orbs, Phase 6: hide at overview */}
+      {zoomLevel > ZOOM_LEVEL.OVERVIEW && (
+        <CaseToken
+          caseId="demo-case"
+          token={null}
+          containerRef={containerRef}
+          orbs={orbs}
+          onLinkCreated={(tpId) => {
+            setLinkedCaseOrbIds(prev => new Set([...prev, tpId]));
+            // Phase 6: Sound on link
+            soundManager.onLink();
+          }}
+          isDemo={true}
+        />
+      )}
       
-      {/* Bottom Sheet (Phase 4A/4B) */}
-      <BottomSheet
-        tp={selectedOrb?.tp}
-        caseId="demo-case"
-        artifactId={currentArtifactId}
-        token={null}
-        state={sheetState}
-        onStateChange={handleSheetStateChange}
-        onClose={handleDeselect}
-        onApplyComplete={() => {}}
-        isDemo={true}
-      />
+      {/* Bottom Sheet (Phase 4A/4B) - Phase 6: respect zoom config */}
+      {zoomConfig.sheetAllowed && (
+        <BottomSheet
+          tp={selectedOrb?.tp}
+          caseId="demo-case"
+          artifactId={currentArtifactId}
+          token={null}
+          state={sheetState}
+          onStateChange={handleSheetStateChange}
+          onClose={handleDeselect}
+          onApplyComplete={() => {
+            // Phase 6: Sound on apply
+            soundManager.onApply();
+          }}
+          onExpandComplete={() => {
+            // Phase 6: Sound on expand
+            soundManager.onExpand();
+          }}
+          isDemo={true}
+        />
+      )}
       
-      {/* Phase 5: Warm muted stats overlay */}
+      {/* Phase 6: Zoom stats overlay */}
       <div 
         className="absolute bottom-2 left-2 text-xs z-30"
         style={{ color: 'rgba(180, 160, 130, 0.4)' }}
       >
-        Demo Mode · {orbs.length} TPs {highlightedOrbIds.length > 0 && '· Suggestions highlighted'}
+        Demo · {orbs.length} TPs · Zoom L{zoomLevel} ({zoomConfig.name})
       </div>
     </div>
   );
