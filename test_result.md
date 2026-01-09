@@ -103,10 +103,11 @@
 #====================================================================================================
 
 user_problem_statement: |
-  Phase 3 of Turning Point Engine: Orb World Mechanics
-  - Phase 3A (completed): Motion & Rendering - orbital visualization with deterministic motion
-  - Phase 3B: Interaction Ladder + TP Overlay - hover/click interactions, overlay panel
-  - Phase 3C: Case Token, Satellites, Engine Wiring - draggable case token, action satellites, API integration
+  Phase 4B of Turning Point Engine: Expand + Apply
+  - Phase 4B: Complete and test Expand + Apply functionality
+  - Test 1: EXPAND SUCCESS - Generate expansion for TP, verify caching
+  - Test 2: APPLY BLOCKED (403) - Verify 403 when no Case→TP link
+  - Test 3: APPLY SUCCESS - Link case, apply with user text, render result
 
 backend:
   - task: "Reasoning Engines API (existing)"
