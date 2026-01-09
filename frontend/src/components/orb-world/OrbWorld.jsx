@@ -557,8 +557,11 @@ export function OrbWorld({
         }}
       />
       
-      {/* Stats overlay (development) */}
-      <div className="absolute bottom-2 left-2 text-xs text-zinc-600 z-30">
+      {/* Stats overlay (development) - Phase 5: warm muted color */}
+      <div 
+        className="absolute bottom-2 left-2 text-xs z-30"
+        style={{ color: 'rgba(180, 160, 130, 0.4)' }}
+      >
         {orbs.length} TPs · {Object.keys(RING_CONFIG).map(r => 
           `${r}: ${orbs.filter(o => o.ring === r).length}`
         ).join(' · ')}
