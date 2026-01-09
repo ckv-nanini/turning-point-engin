@@ -305,6 +305,91 @@ frontend:
           
           All Phase 4A requirements successfully implemented and tested.
 
+  - task: "Expand Feature (Phase 4B)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/orb-world/BottomSheet.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          ✅ UI VERIFIED: Expand feature working in Demo mode:
+          - Click orb → Peek state → Click "Expand Details" → Expanded state
+          - Click "Generate Expansion" → Loading state ("Expanding...") → Result
+          - EXPANDED EXPLANATION section displays with formatted text
+          - KEY INSIGHTS section shows 3 bullet points
+          - Provenance summary ("Based on source document analysis")
+          - "expanded" badge appears at top
+          - Button changes to "✓ Expanded" (disabled, violet border)
+          - Caching works: button disabled after expansion, no repeat calls
+
+  - task: "Apply Feature (Phase 4B)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/orb-world/ApplyPanel.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          ✅ UI VERIFIED: Apply feature working in Demo mode:
+          - Click "Apply to Case" → ApplyPanel shows
+          - Enter user context text in textarea (max 2000 chars)
+          - Click "Apply" → Loading state ("Applying...") → Result
+          - ACTIONABLE ADVICE section with emerald background
+          - KEY CONCLUSIONS as 3 bullet points (cyan)
+          - UPDATED CASE SUMMARY section
+          - "Done" button to close
+          
+          Permission gate UI:
+          - In non-demo mode, useLinkCheck hook checks if Case→TP link exists
+          - If not linked: shows "Link Case to Apply" message with instructions
+          - Backend returns 403 when link doesn't exist
+
+  - task: "Expand Backend API (Phase 4B)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routers/turning_points.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Endpoint: POST /api/turning-points/{tp_id}/expand
+          - Requires authentication (401 without token)
+          - Uses ExpandService to generate LLM explanation
+          - Caches expansion in provenance.expanded_explanation
+          - Returns: explanation, key_insights, provenance_summary, metadata, cached
+
+  - task: "Apply Backend API (Phase 4B)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routers/cases.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Endpoint: POST /api/cases/{case_id}/apply
+          - Requires authentication (401 without token)
+          - Permission gate: returns 403 if Case→TP link doesn't exist
+          - Uses ApplyService to generate case-specific advice
+          - Updates tp_threads with conclusions
+          - Updates case state_summary
+          - Returns: actionable_advice, restructured_case, conclusion_snapshot, thread_id
+          
+          Link check endpoint: GET /api/cases/{case_id}/link-check/{tp_id}
+          - Returns: linked (bool), thread_id, message
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
