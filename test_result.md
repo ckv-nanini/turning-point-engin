@@ -497,7 +497,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Phase 5 Visual Encoding"
+    - "Phase 6 Semantic Zoom + Motion Polish"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
