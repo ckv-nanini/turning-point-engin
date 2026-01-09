@@ -755,7 +755,7 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         }
       }
     }
-  }, [orbs, selectedOrbId, zoomLevel, setZoomLevel]);
+  }, [orbs, selectedOrbId, zoomLevel, setZoomLevel, setSelectedOrbId, setSheetState, setTooltipOrb, setVisitedOrbIds]);
   
   // Handle deselect (closes sheet)
   const handleDeselect = useCallback(() => {
