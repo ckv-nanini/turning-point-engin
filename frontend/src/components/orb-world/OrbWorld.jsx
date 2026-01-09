@@ -699,6 +699,8 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         setSheetState(SHEET_STATE.PEEK);
         setTooltipOrb(null);
         lastTapRef.current = { orbId: null, time: 0 };
+        // Phase 5: Mark as visited
+        setVisitedOrbIds(prev => new Set([...prev, orbId]));
       } else {
         const orb = orbs.find(o => o.id === orbId);
         setTooltipOrb(orb || null);
