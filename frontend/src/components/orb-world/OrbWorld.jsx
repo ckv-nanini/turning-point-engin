@@ -946,8 +946,8 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         />
       </div>
       
-      <OrbitalRings centerX={center.x} centerY={center.y} rings={RING_CONFIG} />
-      <CenterDot x={center.x} y={center.y} />
+      <OrbitalRings centerX={center.x} centerY={center.y} rings={RING_CONFIG} zoomLevel={zoomLevel} />
+      <CenterDot x={center.x} y={center.y} zoomLevel={zoomLevel} />
       <OrbRenderer 
         orbs={orbs} 
         selectedId={selectedOrbId}
@@ -956,17 +956,18 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         highlightRanks={highlightRanks}
         visitedIds={visitedOrbIds}
         linkedCaseIds={linkedCaseOrbIds}
+        zoomLevel={zoomLevel}
         onHover={handleOrbHover}
         onClick={handleOrbClick}
       />
       
-      {/* Title tooltip */}
-      {tooltipOrb && !selectedOrbId && (
+      {/* Title tooltip - Phase 6: respect zoom config */}
+      {tooltipOrb && !selectedOrbId && zoomConfig.showTitles !== false && zoomLevel > ZOOM_LEVEL.OVERVIEW && (
         <TitleTooltip orb={tooltipOrb} />
       )}
       
-      {/* Demo satellites (no API wiring) */}
-      {selectedOrb && (
+      {/* Demo satellites (no API wiring) - hide at overview */}
+      {selectedOrb && zoomLevel > ZOOM_LEVEL.OVERVIEW && (
         <ActionSatellites
           orb={selectedOrb}
           caseId="demo-case"
