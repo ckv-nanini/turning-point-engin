@@ -199,6 +199,7 @@ export function BottomSheet({
   onStateChange,
   onClose,
   onApplyComplete,
+  onExpandComplete,
   isDemo = false
 }) {
   const sheetRef = useRef(null);
