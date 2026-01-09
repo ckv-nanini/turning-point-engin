@@ -572,6 +572,7 @@ export function OrbWorld({
 
 /**
  * Demo/standalone version with mock data
+ * Phase 5: Visual encoding with warm parchment theme
  */
 export function OrbWorldDemo({ width = 600, height = 600 }) {
   const containerRef = useRef(null);
@@ -586,6 +587,11 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   const [hoveredOrbId, setHoveredOrbId] = useState(null);
   const [tooltipOrb, setTooltipOrb] = useState(null);
   const [highlightedOrbIds, setHighlightedOrbIds] = useState([]);
+  
+  // Phase 5: Visual encoding state
+  const [visitedOrbIds, setVisitedOrbIds] = useState(new Set());
+  const [linkedCaseOrbIds, setLinkedCaseOrbIds] = useState(new Set());
+  const [highlightRanks, setHighlightRanks] = useState({});
   
   // Bottom sheet state (Phase 4A)
   const [sheetState, setSheetState] = useState(SHEET_STATE.HIDDEN);
