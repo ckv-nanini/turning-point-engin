@@ -916,8 +916,8 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
     >
-      {/* Phase 6: Zoom level indicator + sound toggle */}
-      <div className="absolute top-2 right-2 z-50 flex items-center gap-2">
+      {/* Phase 6: Zoom level indicator + sound toggle - high z-index */}
+      <div className="absolute top-2 right-2 z-[60] flex items-center gap-2">
         <div 
           className="px-2 py-1 rounded text-xs"
           style={{ 
