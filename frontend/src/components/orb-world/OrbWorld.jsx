@@ -742,14 +742,26 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     }
   }, []);
   
-  // Mock suggest-next for demo
+  // Mock suggest-next for demo - Phase 5: with rank badges
   const handleSuggestNext = useCallback(() => {
     // Randomly highlight 3 orbs for demo
     const available = orbs.filter(o => o.id !== selectedOrbId);
     const shuffled = [...available].sort(() => Math.random() - 0.5);
-    const top3 = shuffled.slice(0, 3).map(o => o.id);
-    setHighlightedOrbIds(top3);
-    setTimeout(() => setHighlightedOrbIds([]), 5000);
+    const top3 = shuffled.slice(0, 3);
+    const top3Ids = top3.map(o => o.id);
+    const ranks = {};
+    top3.forEach((o, i) => {
+      ranks[o.id] = i + 1;
+    });
+    
+    setHighlightedOrbIds(top3Ids);
+    setHighlightRanks(ranks);
+    
+    // Auto-clear after 8 seconds (Phase 5 spec)
+    setTimeout(() => {
+      setHighlightedOrbIds([]);
+      setHighlightRanks({});
+    }, 8000);
   }, [orbs, selectedOrbId]);
   
   // Demo source switch handler
