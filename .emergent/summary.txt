@@ -1,0 +1,149 @@
+<analysis>**original_problem_statement:**
+The user wants to build a system called Turning Point Engine, developed in phases.
+
+**PRODUCT REQUIREMENTS:**
+
+*   **Phase 1 & 1.5**: Backend foundation (FastAPI, Supabase/Postgres) with data models for projects, artifacts, turning points, and cases. Includes a non-bypassable Equalizer for data validation and a per-case budget/billing system.
+*   **Phase 2**: Logic-only reasoning engines (Initial TP Selector and Suggest-Next TP) with deterministic, auditable scoring.
+*   **Phase 3 (A, B, C)**: Frontend Orb World visualization.
+    *   **3A**: Render orbs in deterministic orbital motion (motion/rendering only).
+    *   **3B**: Implement an interaction ladder (hover/tap for tooltips, click for an overlay panel).
+    *   **3C**: Add a draggable Case Token for linking, Action Satellites (Link, Interact, Suggest), and source switching mechanics to load data from different artifacts.
+*   **Phase 4 (A, B)**: Bottom Sheet and Reasoning.
+    *   **4A**: Replace the temporary Phase 3 overlay with a canonical Bottom Sheet UI having , , and  states.
+    *   **4B**: Implement the core reasoning APIs and UI wiring:
+        *   **Expand**:  to generate a detailed, cached explanation of a single Turning Point.
+        *   **Apply**:  to generate case-specific advice for a TP, permission-gated by an existing Case-to-TP link.
+*   **Future Phases**: Visual polish (Phase 5) and motion/sound enhancements (Phase 6).
+
+**User's preferred language**: English
+
+**what currently exists?**
+The project has a complete backend for Phases 1, 1.5, and 2. The React frontend features a fully functional Orb World (Phase 3 A, B, C), including orbital motion, interactions, a draggable case token, action satellites, and source switching. The Phase 3 overlay was successfully replaced by a canonical Bottom Sheet with , , and  states (Phase 4A). The backend logic and API endpoints for Phase 4B ( and ) have been created, and the frontend  has been updated with Generate Expansion and Apply to Case buttons.
+
+**Last working item**:
+- **Last item agent was working**: Implementing Phase 4B - Expand + Apply. The agent created the backend services and API endpoints and wired up the UI with new Generate Expansion and Apply to Case buttons inside the  component. It had just taken a screenshot to verify the new buttons were rendered correctly.
+- **Status**: IN PROGRESS
+- **Agent Testing Done**: N (Only a visual UI check via screenshot was performed for the new buttons.)
+- **Which testing method agent to use?**: both
+- **User Testing Done**: N
+
+**All Pending/In progress Issue list**:
+There are no pending bugs or issues. The agent is in the middle of feature development.
+
+**In progress Task List**:
+- **Task 1**: Complete and Test Phase 4B - Expand + Apply (Priority: P0)
+  - **Task Detail**:
+    - **Where to resume**: The UI buttons for Generate Expansion and Apply to Case exist. The immediate next step is to test the Generate Expansion feature end-to-end: trigger the API call from the button, handle the response, and display the expanded explanation in the Bottom Sheet. After that, implement and test the Apply to Case flow.
+    - **What will be achieved with this?**: This will complete the core reasoning loop of the application, enabling users to get LLM-generated analysis on turning points () and receive case-specific, actionable advice ().
+    - **Status**: IN PROGRESS
+    - **Should Test frontend/backend/both after fix?**: both
+    - **Blocked on something**: None
+
+**Upcoming and Future Tasks**
+**Upcoming Tasks:**
+*   **Task 1 (P0)**: Phase 5: Visual Encoding (implement distinct colors, halos, or badges to represent TP metadata visually).
+*   **Task 2 (P1)**: Phase 6: Motion polish, sound effects, and semantic zoom.
+
+**Future Tasks:**
+*   Implement a wallet top-up system on the frontend.
+*   Implement user authentication flows on the frontend to connect with the Supabase backend.
+
+**Completed work in this session**
+- **Phase 3 (B & C) Completion**:
+  - Implemented the full interaction ladder (hover/click), TP overlay, draggable case token, action satellites, and source switching.
+  - Fixed a critical bug in the case token's drag-and-drop linking by increasing the hit detection radius to 80px to account for orb motion.
+- **Phase 4A - Bottom Sheet UI**:
+  - Created .
+  - Replaced the temporary Phase 3 TP overlay with the new Bottom Sheet, featuring , , and  states with drag and keyboard controls.
+- **Phase 4B - Backend & UI Scaffolding**:
+  - Created backend service .
+  - Added new endpoints:  and .
+  - Created frontend component .
+  - Updated the  to include Generate Expansion and Apply to Case buttons.
+- **Documentation**: Updated  to mark Phase 3 as complete and reflect the start of Phase 4.
+
+**Earlier issues found/mentioned but not fixed**
+None.
+
+**Known issue recurrence from previous fork**
+None.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+- **Backend**: FastAPI, Pydantic, Supabase (Postgres)
+- **Frontend**: React,  for animations, custom hooks for state management and interactions (drag gestures).
+- **Architecture**: Service-oriented backend, deterministic scoring engines, non-bypassable guards (Equalizer, Billing), permission-gated reasoning ( API).
+
+**key DB schema**
+- No schema changes were made in this session.
+- The  from the  feature is cached in the existing  JSONB column of the  table to adhere to the no schema changes constraint.
+
+**changes in tech stack**
+None.
+
+**All files of reference**
+*   **/app/frontend/src/components/orb-world/OrbWorld.jsx**: The main component, heavily modified to integrate Phase 3C, 4A, and 4B features.
+*   **/app/frontend/src/components/orb-world/BottomSheet.jsx**: New component for Phase 4A, handles displaying TP details and triggering expand/apply actions.
+*   **/app/frontend/src/components/orb-world/CaseToken.jsx**: Modified to fix a drag-and-drop bug by increasing hit radius.
+*   **/app/frontend/src/components/orb-world/SourceSelector.jsx**: New component created for Phase 3C source switching.
+*   **/app/frontend/src/components/orb-world/ApplyPanel.jsx**: New component for Phase 4B UI.
+*   **/app/backend/services/expand_apply.py**: New service containing the logic for the  and  features.
+*   **/app/backend/routers/turning_points.py**: Modified to add the  endpoint.
+*   **/app/backend/routers/cases.py**: Modified to add the  endpoint.
+*   **/app/memory/PRD.md**: Updated to reflect project progress.
+
+**Areas that need refactoring**
+None identified.
+
+**key api endpoints**
+- ****: Generates and caches a detailed explanation for a given Turning Point.
+- ****: Generates case-specific advice for a TP, but only if the TP is already linked to the case.
+
+**Critical Info for New Agent**
+- **Apply is Permission-Gated**: The  action is strictly conditional. It's only allowed if a  link already exists. The backend () must enforce this, returning a 403 Forbidden error if the link is missing. The frontend UI should reflect this by disabling the Apply button or showing a Link case to apply message.
+- **Drag-and-Drop Fragility**: The  drag-and-drop functionality was fixed by increasing the hit detection radius to a large value (80px). This works but might feel imprecise. Be aware of this if any further interaction bugs are reported.
+- **Schema Constraint**: No database schema changes were made. The  text is stored within the existing  JSONB column on the  table.
+
+**documents and test reports created in this job**
+-  (updated)
+-  (updated for Phase 3 and 4A testing)
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **Phase 4B Request**: User initiated Phase 4B, requesting  and  functionality with strict rules on permissions, provenance, and API design. (Completed: In Progress)
+2.  **Phase 4A Completion Summary**: Agent provided a summary after completing Phase 4A.
+3.  **Phase 4A Request**: User initiated Phase 4A, asking to replace the Phase 3 overlay with a canonical Bottom Sheet with Hidden/Peek/Expanded states. (Completed: Done)
+4.  **Stop Execution Request**: User asked the agent to update the PRD and stop after Phase 3 was complete. (Completed: Done)
+5.  **Final PRD Update**: Agent confirmed the PRD was updated to mark Phase 3 as complete.
+6.  **Source Switching Implementation**: Agent implemented the full source switching feature as requested. (Completed: Done)
+7.  **Source Switching Request**: User clarified that source switching was a mandatory part of Phase 3 and must be completed before stopping. (Completed: Done)
+8.  **Phase 3 Completion Summary**: Agent provided a summary marking all of Phase 3 (incorrectly, before source switching) as complete.
+9.  **PRD Update**: Agent updated the PRD to document Phase 3. (Completed: Done)
+10. **Credit Restore**: User provided a message to restore credits and continue with Phase 3 implementation. (Completed: Done)
+
+**Project Health Check:**
+- **Broken**: None.
+- **Mocked**: The  component, used for development and testing on the frontend, operates entirely on static, mock data. The core  component is wired for real APIs.
+
+**3rd Party Integrations**
+- **Supabase**: Used for Postgres database, RLS-based authentication, and storage. Requires user-provided keys.
+- **OpenAI**: Used for LLM-based generation in the  and  services. Requires .
+
+**Testing status**
+- **Testing agent used after significant changes**: YES (for Phase 3 and Phase 4A completion).
+- **Troubleshoot agent used after agent stuck in loop**: NO
+- **Test files created**: None in this session.
+- **Known regressions**: None.
+
+**Credentials to test flow:**
+To test the backend, set the following environment variables in :
+- 
+- 
+- 
+- 
+- 
+
+**What agent forgot to execute**
+The agent has not forgotten anything. It was actively implementing Phase 4B and was about to test the Generate Expansion functionality when the session ended.</analysis>
