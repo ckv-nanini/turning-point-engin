@@ -829,7 +829,7 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     }, 500);
   }, [orbs, setZoomLevel]);
   
-  // Phase 6: Handle wheel zoom (desktop)
+  // Phase 6: Handle wheel zoom (desktop) - with sheet coordination
   const handleWheel = useCallback((e) => {
     // Prevent page scroll
     e.preventDefault();
@@ -838,9 +838,15 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     if (e.deltaY < -30 && canZoomIn) {
       zoomIn();
     } else if (e.deltaY > 30 && canZoomOut) {
+      // Zoom out - if going to overview, close sheet
+      const nextLevel = zoomLevel - 1;
+      if (nextLevel === ZOOM_LEVEL.OVERVIEW && selectedOrbId) {
+        setSelectedOrbId(null);
+        setSheetState(SHEET_STATE.HIDDEN);
+      }
       zoomOut();
     }
-  }, [canZoomIn, canZoomOut, zoomIn, zoomOut]);
+  }, [canZoomIn, canZoomOut, zoomIn, zoomOut, zoomLevel, selectedOrbId]);
   
   // Phase 6: Handle pinch zoom (mobile) - track touch distance
   const touchStartRef = useRef({ distance: 0 });
