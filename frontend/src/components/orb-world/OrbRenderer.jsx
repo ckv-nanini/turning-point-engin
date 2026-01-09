@@ -4,6 +4,7 @@
  * Phase 3A: Pure rendering
  * Phase 3B: Interaction support (hover, click)
  * Phase 5: Visual encoding (halo tint by archetype, intensity by confidence)
+ * Phase 6: Semantic zoom + motion timing
  */
 import React, { useCallback, useMemo } from 'react';
 import {
@@ -16,9 +17,11 @@ import {
   CENTER_DOT,
   getHaloStyle
 } from './theme';
+import { MOTION_TIMING, MOTION_EASING } from './motion';
+import { ZOOM_LEVEL, ZOOM_CONFIG } from './ZoomController';
 
 /**
- * Single Orb component with Phase 5 visual encoding
+ * Single Orb component with Phase 5 visual encoding + Phase 6 zoom support
  */
 export function Orb({ 
   orb, 
@@ -28,14 +31,27 @@ export function Orb({
   highlightRank,
   isVisited,
   hasCaseLink,
+  isNeighbor,
+  zoomLevel = ZOOM_LEVEL.EXPLORE,
   onHover, 
   onClick 
 }) {
   const { position, tp, ring, id } = orb;
+  const zoomConfig = ZOOM_CONFIG[zoomLevel];
   
   // Ring-based size variation
   const sizeMultiplier = ORB_BASE.sizeMultipliers[ring] || 1.0;
-  const size = ORB_BASE.size * sizeMultiplier;
+  const baseSize = ORB_BASE.size * sizeMultiplier;
+  
+  // Phase 6: Apply zoom-based scaling
+  let scale = zoomConfig.orbScale;
+  if (isSelected) {
+    scale = zoomConfig.selectedScale || SELECTION.scale;
+  } else if (isHovered && !isSelected) {
+    scale = zoomConfig.orbScale * 1.1;
+  }
+  
+  const size = baseSize;
   
   // Get halo style from theme (archetype + confidence encoding)
   const haloStyle = useMemo(() => getHaloStyle(tp), [tp]);
@@ -62,16 +78,28 @@ export function Orb({
     }
   }, [id, onClick, isMobile]);
   
-  // Visual states
-  const scale = isSelected ? SELECTION.scale : (isHovered && !isSelected ? 1.1 : 1);
+  // Phase 6: Calculate opacity based on zoom level
+  let opacity = zoomConfig.unselectedOpacity;
+  if (isSelected) {
+    opacity = 1;
+  } else if (zoomLevel >= ZOOM_LEVEL.INSPECT) {
+    // Apply neighbor dimming at inspect+ levels
+    if (isNeighbor) {
+      opacity = zoomConfig.unselectedOpacity - (zoomConfig.neighborDim * 0.3);
+    } else if (zoomConfig.unrelatedHidden) {
+      opacity = zoomConfig.unselectedOpacity;
+    }
+  }
   
-  // Build box-shadow layers
+  // Build box-shadow layers - Phase 6: respect glowEnabled
   const shadowLayers = [];
   
-  // Archetype halo (tint) + Confidence (intensity)
-  shadowLayers.push(
-    `0 0 ${haloStyle.blur}px ${haloStyle.spread}px ${haloStyle.color.replace('0.6', String(haloStyle.opacity))}`
-  );
+  // Archetype halo (tint) + Confidence (intensity) - only if halos enabled
+  if (zoomConfig.showHalos && zoomConfig.glowEnabled) {
+    shadowLayers.push(
+      `0 0 ${haloStyle.blur}px ${haloStyle.spread}px ${haloStyle.color.replace('0.6', String(haloStyle.opacity))}`
+    );
+  }
   
   // Selection ring
   if (isSelected) {
@@ -82,15 +110,18 @@ export function Orb({
   }
   
   // Suggestion highlight (subtle pulse effect via opacity)
-  if (isHighlighted) {
+  if (isHighlighted && zoomConfig.glowEnabled) {
     shadowLayers.push(
       `0 0 20px 6px ${SUGGESTION_HIGHLIGHT.pulseColor}`
     );
   }
   
+  // Phase 6: Motion timing for transitions
+  const transitionDuration = isSelected ? MOTION_TIMING.selectionFocus : MOTION_TIMING.micro;
+  
   return (
     <div
-      className="absolute rounded-full cursor-pointer transition-all duration-200"
+      className="absolute rounded-full cursor-pointer"
       style={{
         width: size,
         height: size,
@@ -98,10 +129,11 @@ export function Orb({
         top: position.y - size / 2,
         backgroundColor: ORB_BASE.fill,
         border: `1px solid ${ORB_BASE.border}`,
-        boxShadow: shadowLayers.join(', '),
-        opacity: isSelected ? 1 : 0.95,
+        boxShadow: shadowLayers.length > 0 ? shadowLayers.join(', ') : 'none',
+        opacity,
         transform: `scale(${scale})`,
-        zIndex: isSelected ? 20 : isHovered ? 15 : 10
+        zIndex: isSelected ? 20 : isHovered ? 15 : 10,
+        transition: `transform ${transitionDuration}ms ${MOTION_EASING.gentle}, opacity ${MOTION_TIMING.zoomTransition}ms ${MOTION_EASING.gentle}, box-shadow ${MOTION_TIMING.micro}ms ${MOTION_EASING.default}`
       }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -110,9 +142,10 @@ export function Orb({
       data-ring={ring}
       data-tp-title={tp?.title}
       data-selected={isSelected}
+      data-zoom-level={zoomLevel}
     >
-      {/* Visited marker (inner dot) */}
-      {VISITED_MARKER.enabled && isVisited && (
+      {/* Visited marker (inner dot) - Phase 6: respect badges visibility */}
+      {VISITED_MARKER.enabled && isVisited && zoomConfig.showBadges && (
         <div
           className="absolute rounded-full"
           style={{
@@ -121,13 +154,14 @@ export function Orb({
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
-            backgroundColor: VISITED_MARKER.color
+            backgroundColor: VISITED_MARKER.color,
+            transition: `opacity ${MOTION_TIMING.medium}ms ${MOTION_EASING.gentle}`
           }}
         />
       )}
       
-      {/* Case-applied badge (perimeter dot) */}
-      {hasCaseLink && (
+      {/* Case-applied badge (perimeter dot) - Phase 6: respect badges visibility */}
+      {hasCaseLink && zoomConfig.showBadges && (
         <div
           className="absolute rounded-full"
           style={{
@@ -136,13 +170,14 @@ export function Orb({
             top: -2,
             right: -2,
             backgroundColor: CASE_ACCENT.color,
-            boxShadow: `0 0 4px ${CASE_ACCENT.color}`
+            boxShadow: zoomConfig.glowEnabled ? `0 0 4px ${CASE_ACCENT.color}` : 'none',
+            transition: `opacity ${MOTION_TIMING.medium}ms ${MOTION_EASING.gentle}`
           }}
         />
       )}
       
-      {/* Suggestion rank badge */}
-      {isHighlighted && highlightRank && (
+      {/* Suggestion rank badge - Phase 6: respect visibility */}
+      {isHighlighted && highlightRank && zoomConfig.showBadges && (
         <div
           className="absolute flex items-center justify-center text-xs font-medium"
           style={{
@@ -166,6 +201,7 @@ export function Orb({
 
 /**
  * OrbRenderer - Renders all orbs with interaction support
+ * Phase 6: Added zoom level support
  */
 export function OrbRenderer({ 
   orbs, 
@@ -175,6 +211,8 @@ export function OrbRenderer({
   highlightRanks = {},
   visitedIds = new Set(),
   linkedCaseIds = new Set(),
+  neighborIds = new Set(),
+  zoomLevel = ZOOM_LEVEL.EXPLORE,
   onHover, 
   onClick 
 }) {
@@ -194,6 +232,8 @@ export function OrbRenderer({
           highlightRank={highlightRanks[orb.id]}
           isVisited={visitedIds.has(orb.id)}
           hasCaseLink={linkedCaseIds.has(orb.id)}
+          isNeighbor={neighborIds.has(orb.id)}
+          zoomLevel={zoomLevel}
           onHover={onHover}
           onClick={onClick}
         />
@@ -205,27 +245,33 @@ export function OrbRenderer({
 /**
  * CenterDot - Fixed center source-of-truth dot (non-interactive)
  * Phase 5: Near-black with subtle breathing radial halo
+ * Phase 6: Zoom-based opacity
  */
-export function CenterDot({ x, y }) {
+export function CenterDot({ x, y, zoomLevel = ZOOM_LEVEL.EXPLORE }) {
   const size = CENTER_DOT.size;
   const haloSize = CENTER_DOT.halo.size;
+  const zoomConfig = ZOOM_CONFIG[zoomLevel];
   
   return (
     <>
-      {/* Breathing halo */}
-      <div
-        className="absolute rounded-full pointer-events-none"
-        style={{
-          width: haloSize,
-          height: haloSize,
-          left: x - haloSize / 2,
-          top: y - haloSize / 2,
-          background: `radial-gradient(circle, ${CENTER_DOT.halo.color} 0%, transparent 70%)`,
-          animation: 'centerBreathing 12s ease-in-out infinite',
-          zIndex: 4
-        }}
-        data-testid="center-halo"
-      />
+      {/* Breathing halo - Phase 6: respect showCenterHalo */}
+      {zoomConfig.showCenterHalo && (
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            width: haloSize,
+            height: haloSize,
+            left: x - haloSize / 2,
+            top: y - haloSize / 2,
+            background: `radial-gradient(circle, ${CENTER_DOT.halo.color} 0%, transparent 70%)`,
+            animation: 'centerBreathing 12s ease-in-out infinite',
+            opacity: zoomConfig.centerDotOpacity,
+            transition: `opacity ${MOTION_TIMING.zoomTransition}ms ${MOTION_EASING.gentle}`,
+            zIndex: 4
+          }}
+          data-testid="center-halo"
+        />
+      )}
       
       {/* Center dot */}
       <div
@@ -236,7 +282,9 @@ export function CenterDot({ x, y }) {
           left: x - size / 2,
           top: y - size / 2,
           backgroundColor: CENTER_DOT.color,
-          boxShadow: `0 0 6px rgba(180, 160, 130, 0.2)`,
+          boxShadow: zoomConfig.glowEnabled !== false ? `0 0 6px rgba(180, 160, 130, 0.2)` : 'none',
+          opacity: zoomConfig.centerDotOpacity,
+          transition: `opacity ${MOTION_TIMING.zoomTransition}ms ${MOTION_EASING.gentle}`,
           zIndex: 5
         }}
         data-testid="center-dot"
@@ -248,8 +296,13 @@ export function CenterDot({ x, y }) {
 /**
  * OrbitalRings - Visual guide rings (subtle)
  * Phase 5: Warm muted color
+ * Phase 6: Fade based on zoom
  */
-export function OrbitalRings({ centerX, centerY, rings }) {
+export function OrbitalRings({ centerX, centerY, rings, zoomLevel = ZOOM_LEVEL.EXPLORE }) {
+  const zoomConfig = ZOOM_CONFIG[zoomLevel];
+  // Rings fade at higher zoom levels
+  const ringOpacity = zoomLevel === ZOOM_LEVEL.FOCUS ? 0.3 : 1;
+  
   return (
     <>
       {Object.entries(rings).map(([name, config]) => (
@@ -262,6 +315,8 @@ export function OrbitalRings({ centerX, centerY, rings }) {
             left: centerX - config.radius,
             top: centerY - config.radius,
             border: `${ORBITAL_RINGS.width}px solid ${ORBITAL_RINGS.color}`,
+            opacity: ringOpacity,
+            transition: `opacity ${MOTION_TIMING.zoomTransition}ms ${MOTION_EASING.gentle}`,
             zIndex: 1
           }}
           data-testid={`ring-${name}`}
