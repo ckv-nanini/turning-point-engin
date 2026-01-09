@@ -638,3 +638,38 @@ agent_communication:
       - Main agent should verify frontend UI works in demo mode
       
       🎯 RESULT: All Phase 4B backend APIs ready and working correctly. Authentication and permission gates properly implemented.
+  - agent: "testing"
+    message: |
+      PHASE 4B EXPAND + APPLY UI TESTING COMPLETE ✅❌
+      
+      🎯 PRIMARY FOCUS: Phase 4B Expand + Apply UI functionality testing in Demo mode
+      
+      ✅ EXPAND SUCCESS (TEST SCENARIO 1) - FULLY WORKING:
+      1. ✅ Click orb tp-1 → Bottom Sheet opens in Peek state
+      2. ✅ Peek content verified: Title "Core Decision Point", confidence/centrality badges, CORE CLAIM text, "Expand Details" button
+      3. ✅ Click "Expand Details" → Sheet expands to full height, shows all 6 TP fields
+      4. ✅ Button text changes to "Generate Expansion"
+      5. ✅ Click "Generate Expansion" → Loading state "Expanding..." with spinner
+      6. ✅ Demo simulation completes (2 seconds)
+      7. ✅ Result displays: EXPANDED EXPLANATION with detailed text, KEY INSIGHTS with 3 bullet points, provenance summary "Based on source document analysis"
+      8. ✅ "expanded" badge appears at top
+      9. ✅ Button changes to "✓ Expanded" and is disabled (caching works)
+      
+      ❌ APPLY PARTIAL SUCCESS (TEST SCENARIO 2) - UI WORKS, SIMULATION FAILS:
+      ✅ Apply Panel UI Working:
+      - Click "Apply to Case" → ApplyPanel opens correctly
+      - Title "Apply: Core Decision Point" displays
+      - "Your Context" label and textarea functional
+      - Character count updates (34/2000)
+      - Cancel and Apply buttons present
+      - Text input accepted: "I am evaluating a potential merger"
+      
+      ❌ Critical Issue - Demo Simulation Not Executing:
+      - Apply button click does not trigger demo simulation
+      - No loading state "Applying..." appears
+      - No "Apply Complete" result shows
+      - Demo mode handleApply function's demo branch not executing
+      
+      🔧 ROOT CAUSE: Apply button click handler issue in demo mode - UI renders correctly but demo simulation logic fails to execute.
+      
+      🎯 RESULT: Expand feature 100% working. Apply feature UI working but demo simulation broken.
