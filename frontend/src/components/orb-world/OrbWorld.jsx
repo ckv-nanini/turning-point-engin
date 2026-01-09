@@ -730,30 +730,54 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
       if (selectedOrbId === orbId) {
         setSelectedOrbId(null);
         setSheetState(SHEET_STATE.HIDDEN);
+        // Phase 6: Sound on deselect
+        soundManager.onDeselect();
+        // Phase 6: Zoom back to explore on deselect
+        if (zoomLevel >= ZOOM_LEVEL.INSPECT) {
+          setZoomLevel(ZOOM_LEVEL.EXPLORE);
+        }
       } else {
         setSelectedOrbId(orbId);
         setSheetState(SHEET_STATE.PEEK);
         setTooltipOrb(null);
         // Phase 5: Mark as visited
         setVisitedOrbIds(prev => new Set([...prev, orbId]));
+        // Phase 6: Sound on select
+        soundManager.onSelect();
+        // Phase 6: Auto zoom to inspect on selection
+        if (zoomLevel < ZOOM_LEVEL.INSPECT) {
+          setZoomLevel(ZOOM_LEVEL.INSPECT);
+        }
       }
     }
-  }, [orbs, selectedOrbId]);
+  }, [orbs, selectedOrbId, zoomLevel, setZoomLevel]);
   
   // Handle deselect (closes sheet)
   const handleDeselect = useCallback(() => {
     setSelectedOrbId(null);
     setSheetState(SHEET_STATE.HIDDEN);
     setHighlightedOrbIds([]);
-  }, []);
+    // Phase 6: Sound on deselect
+    soundManager.onDeselect();
+    // Phase 6: Zoom back to explore
+    if (zoomLevel >= ZOOM_LEVEL.INSPECT) {
+      setZoomLevel(ZOOM_LEVEL.EXPLORE);
+    }
+  }, [zoomLevel, setZoomLevel]);
   
-  // Handle sheet state change
+  // Handle sheet state change - Phase 6: coordinate with zoom
   const handleSheetStateChange = useCallback((newState) => {
     setSheetState(newState);
     if (newState === SHEET_STATE.HIDDEN) {
       setSelectedOrbId(null);
+      if (zoomLevel >= ZOOM_LEVEL.INSPECT) {
+        setZoomLevel(ZOOM_LEVEL.EXPLORE);
+      }
+    } else if (newState === SHEET_STATE.EXPANDED) {
+      // Phase 6: Zoom to focus when sheet expands
+      setZoomLevel(ZOOM_LEVEL.FOCUS);
     }
-  }, []);
+  }, [zoomLevel, setZoomLevel]);
   
   // Mock suggest-next for demo - Phase 5: with rank badges
   const handleSuggestNext = useCallback(() => {
