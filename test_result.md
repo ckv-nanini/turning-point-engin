@@ -415,8 +415,6 @@ test_plan:
   current_focus:
     - "Expand Feature (Phase 4B)"
     - "Apply Feature (Phase 4B)"
-    - "Expand Backend API (Phase 4B)"
-    - "Apply Backend API (Phase 4B)"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
