@@ -877,26 +877,18 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
           zoomIn();
           touchStartRef.current.distance = currentDistance;
         } else if (ratio < 0.7 && canZoomOut) {
+          // Zoom out - if going to overview, close sheet
+          const nextLevel = zoomLevel - 1;
+          if (nextLevel === ZOOM_LEVEL.OVERVIEW && selectedOrbId) {
+            setSelectedOrbId(null);
+            setSheetState(SHEET_STATE.HIDDEN);
+          }
           zoomOut();
           touchStartRef.current.distance = currentDistance;
         }
       }
     }
-  }, [canZoomIn, canZoomOut, zoomIn, zoomOut]);
-  
-  // Phase 6: Coordinate sheet with zoom level - use callback instead of effect
-  const handleZoomLevelChange = useCallback((newLevel) => {
-    // Level 0 forces sheet hidden
-    if (newLevel === ZOOM_LEVEL.OVERVIEW && selectedOrbId) {
-      setSelectedOrbId(null);
-      setSheetState(SHEET_STATE.HIDDEN);
-    }
-  }, [selectedOrbId]);
-  
-  // Watch for zoom level changes via wheel/pinch
-  useEffect(() => {
-    handleZoomLevelChange(zoomLevel);
-  }, [zoomLevel, handleZoomLevelChange]);
+  }, [canZoomIn, canZoomOut, zoomIn, zoomOut, zoomLevel, selectedOrbId]);
   
   return (
     <div 
