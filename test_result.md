@@ -450,11 +450,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Expand Feature (Phase 4B)"
     - "Apply Feature (Phase 4B)"
-  stuck_tasks: []
+  stuck_tasks:
+    - "Apply Feature (Phase 4B)"
   test_all: false
-  test_priority: "high_first"
+  test_priority: "stuck_first"
 
 agent_communication:
   - agent: "main"
