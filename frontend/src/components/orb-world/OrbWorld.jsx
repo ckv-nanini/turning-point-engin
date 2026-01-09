@@ -221,6 +221,8 @@ export function OrbWorld({
         setSheetState(SHEET_STATE.PEEK);
         setTooltipOrb(null);
         lastTapRef.current = { orbId: null, time: 0 };
+        // Phase 5: Mark as visited
+        setVisitedOrbIds(prev => new Set([...prev, orbId]));
       } else {
         // First tap - show tooltip
         const orb = orbs.find(o => o.id === orbId);
@@ -245,6 +247,8 @@ export function OrbWorld({
       } else {
         setSelectedOrbId(orbId);
         setSheetState(SHEET_STATE.PEEK);
+        // Phase 5: Mark as visited
+        setVisitedOrbIds(prev => new Set([...prev, orbId]));
       }
     }
   }, [orbs, selectedOrbId]);
