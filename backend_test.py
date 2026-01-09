@@ -664,7 +664,7 @@ class ReasoningEnginesAPITester:
     def run_all_tests(self) -> Dict[str, Any]:
         """Run all backend tests"""
         self.log("\n" + "="*80)
-        self.log("TURNING POINT ENGINE - PHASE 3 ORB WORLD BACKEND API TESTS")
+        self.log("TURNING POINT ENGINE - PHASE 4B EXPAND + APPLY BACKEND API TESTS")
         self.log("="*80 + "\n")
         
         results = {
@@ -680,7 +680,12 @@ class ReasoningEnginesAPITester:
             "test_phase3_events_api": self.test_phase3_events_api(),
             "test_phase3_threads_api": self.test_phase3_threads_api(),
             "test_phase3_engines_suggest_next": self.test_phase3_engines_suggest_next(),
-            "test_phase3_turning_points_api": self.test_phase3_turning_points_api()
+            "test_phase3_turning_points_api": self.test_phase3_turning_points_api(),
+            # Phase 4B Expand + Apply API Tests
+            "test_phase4b_expand_api": self.test_phase4b_expand_api(),
+            "test_phase4b_apply_api": self.test_phase4b_apply_api(),
+            "test_phase4b_link_check_api": self.test_phase4b_link_check_api(),
+            "test_phase4b_apply_permission_gate": self.test_phase4b_apply_permission_gate()
         }
         
         # Summary
