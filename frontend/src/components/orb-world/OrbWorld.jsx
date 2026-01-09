@@ -721,6 +721,8 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         setSelectedOrbId(orbId);
         setSheetState(SHEET_STATE.PEEK);
         setTooltipOrb(null);
+        // Phase 5: Mark as visited
+        setVisitedOrbIds(prev => new Set([...prev, orbId]));
       }
     }
   }, [orbs, selectedOrbId]);
