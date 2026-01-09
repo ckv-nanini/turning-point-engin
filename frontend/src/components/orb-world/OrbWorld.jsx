@@ -606,6 +606,7 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   }), [width, height]);
   
   // Mock turning points for demo - memoized to avoid recreation
+  // Phase 5: Include mechanism_vector for archetype encoding
   const mockTPs = useMemo(() => [
     { 
       id: 'tp-1', 
@@ -613,7 +614,7 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
       centrality_band: 'core',
       confidence_band: 'high',
       core_claim: 'The fundamental assumption that shapes all subsequent decisions.',
-      mechanism_vector: ['causal reasoning', 'pattern recognition'],
+      mechanism_vector: ['decision analysis', 'pattern recognition'],
       conditions: ['requires data availability', 'assumes stable context'],
       signals: ['early indicator A', 'trend signal B'],
       actions: ['validate assumption', 'document rationale'],
@@ -631,16 +632,16 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
       actions: ['evaluate alternatives', 'prepare contingencies'],
       contraindications: ['premature commitment', 'over-reaction']
     },
-    { id: 'tp-3', title: 'Primary Factor Analysis', centrality_band: 'primary', confidence_band: 'high', core_claim: 'Key factor driving main outcome.', mechanism_vector: ['factor analysis'], conditions: ['stable environment'], signals: ['factor correlation'], actions: ['deep analysis'], contraindications: ['noise sensitivity'] },
-    { id: 'tp-4', title: 'Resource Allocation Node', centrality_band: 'primary', confidence_band: 'medium', core_claim: 'Determines resource distribution.', mechanism_vector: ['optimization'], conditions: ['budget constraints'], signals: ['utilization metrics'], actions: ['reallocate'], contraindications: ['sunk cost bias'] },
-    { id: 'tp-5', title: 'Risk Assessment Gate', centrality_band: 'primary', confidence_band: 'high', core_claim: 'Critical risk evaluation checkpoint.', mechanism_vector: ['risk modeling'], conditions: ['data completeness'], signals: ['risk indicators'], actions: ['mitigate'], contraindications: ['over-hedging'] },
-    { id: 'tp-6', title: 'Secondary Influence', centrality_band: 'secondary', confidence_band: 'medium', core_claim: 'Indirect but meaningful impact.', mechanism_vector: ['indirect effects'], conditions: ['time lag'], signals: ['delayed response'], actions: ['monitor'], contraindications: ['false attribution'] },
-    { id: 'tp-7', title: 'Feedback Loop Entry', centrality_band: 'secondary', confidence_band: 'low', core_claim: 'Entry point for feedback mechanisms.', mechanism_vector: ['feedback dynamics'], conditions: ['measurement capability'], signals: ['feedback intensity'], actions: ['tune response'], contraindications: ['oscillation risk'] },
-    { id: 'tp-8', title: 'Temporal Anchor', centrality_band: 'secondary', confidence_band: 'medium', core_claim: 'Time-dependent decision point.', mechanism_vector: ['temporal analysis'], conditions: ['timeline pressure'], signals: ['deadline proximity'], actions: ['time-box'], contraindications: ['rushing'] },
-    { id: 'tp-9', title: 'Integration Point', centrality_band: 'secondary', confidence_band: 'high', core_claim: 'Where multiple streams converge.', mechanism_vector: ['synthesis'], conditions: ['alignment'], signals: ['convergence indicator'], actions: ['integrate'], contraindications: ['forced fit'] },
-    { id: 'tp-10', title: 'Edge Consideration A', centrality_band: 'edge', confidence_band: 'low', core_claim: 'Peripheral factor to monitor.', mechanism_vector: ['edge detection'], conditions: ['low priority'], signals: ['weak signal'], actions: ['log'], contraindications: ['distraction'] },
-    { id: 'tp-11', title: 'Edge Consideration B', centrality_band: 'edge', confidence_band: 'low', core_claim: 'Another peripheral consideration.', mechanism_vector: ['boundary scan'], conditions: ['context dependent'], signals: ['edge case'], actions: ['note'], contraindications: ['over-analysis'] },
-    { id: 'tp-12', title: 'Boundary Condition', centrality_band: 'edge', confidence_band: 'medium', core_claim: 'Defines operational limits.', mechanism_vector: ['constraint mapping'], conditions: ['boundary testing'], signals: ['limit approach'], actions: ['set guardrails'], contraindications: ['false limits'] },
+    { id: 'tp-3', title: 'Primary Factor Analysis', centrality_band: 'primary', confidence_band: 'high', core_claim: 'Key factor driving main outcome.', mechanism_vector: ['structure analysis'], conditions: ['stable environment'], signals: ['factor correlation'], actions: ['deep analysis'], contraindications: ['noise sensitivity'] },
+    { id: 'tp-4', title: 'Resource Allocation Node', centrality_band: 'primary', confidence_band: 'medium', core_claim: 'Determines resource distribution.', mechanism_vector: ['load optimization'], conditions: ['budget constraints'], signals: ['utilization metrics'], actions: ['reallocate'], contraindications: ['sunk cost bias'] },
+    { id: 'tp-5', title: 'Risk Assessment Gate', centrality_band: 'primary', confidence_band: 'high', core_claim: 'Critical risk evaluation checkpoint.', mechanism_vector: ['signal detection', 'risk modeling'], conditions: ['data completeness'], signals: ['risk indicators'], actions: ['mitigate'], contraindications: ['over-hedging'] },
+    { id: 'tp-6', title: 'Secondary Influence', centrality_band: 'secondary', confidence_band: 'medium', core_claim: 'Indirect but meaningful impact.', mechanism_vector: ['environment effects'], conditions: ['time lag'], signals: ['delayed response'], actions: ['monitor'], contraindications: ['false attribution'] },
+    { id: 'tp-7', title: 'Feedback Loop Entry', centrality_band: 'secondary', confidence_band: 'low', core_claim: 'Entry point for feedback mechanisms.', mechanism_vector: ['behavior dynamics'], conditions: ['measurement capability'], signals: ['feedback intensity'], actions: ['tune response'], contraindications: ['oscillation risk'] },
+    { id: 'tp-8', title: 'Temporal Anchor', centrality_band: 'secondary', confidence_band: 'medium', core_claim: 'Time-dependent decision point.', mechanism_vector: ['signal timing'], conditions: ['timeline pressure'], signals: ['deadline proximity'], actions: ['time-box'], contraindications: ['rushing'] },
+    { id: 'tp-9', title: 'Integration Point', centrality_band: 'secondary', confidence_band: 'high', core_claim: 'Where multiple streams converge.', mechanism_vector: ['structure synthesis'], conditions: ['alignment'], signals: ['convergence indicator'], actions: ['integrate'], contraindications: ['forced fit'] },
+    { id: 'tp-10', title: 'Edge Consideration A', centrality_band: 'edge', confidence_band: 'low', core_claim: 'Peripheral factor to monitor.', mechanism_vector: ['environment scan'], conditions: ['low priority'], signals: ['weak signal'], actions: ['log'], contraindications: ['distraction'] },
+    { id: 'tp-11', title: 'Edge Consideration B', centrality_band: 'edge', confidence_band: 'low', core_claim: 'Another peripheral consideration.', mechanism_vector: ['behavior boundary'], conditions: ['context dependent'], signals: ['edge case'], actions: ['note'], contraindications: ['over-analysis'] },
+    { id: 'tp-12', title: 'Boundary Condition', centrality_band: 'edge', confidence_band: 'medium', core_claim: 'Defines operational limits.', mechanism_vector: ['load constraint mapping'], conditions: ['boundary testing'], signals: ['limit approach'], actions: ['set guardrails'], contraindications: ['false limits'] },
   ], []);
   
   // Get selected orb
