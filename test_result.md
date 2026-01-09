@@ -398,12 +398,43 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Bottom Sheet UI (Phase 4A)"
+    - "Expand Feature (Phase 4B)"
+    - "Apply Feature (Phase 4B)"
+    - "Expand Backend API (Phase 4B)"
+    - "Apply Backend API (Phase 4B)"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
+  - agent: "main"
+    message: |
+      Phase 4B Implementation Complete - Need Full Testing
+      
+      FRONTEND UI VERIFIED (Demo Mode):
+      1. ✅ EXPAND SUCCESS: 
+         - Click orb → Peek → Expand Details → Expanded state
+         - Click "Generate Expansion" → Loading → Result with explanation, key_insights, provenance
+         - Button becomes disabled "✓ Expanded" (caching works)
+      
+      2. ✅ APPLY SUCCESS (Demo Mode):
+         - Click "Apply to Case" → ApplyPanel shows
+         - Enter user text → Click "Apply" → Loading → Result
+         - Shows: actionable_advice, conclusion_snapshot, restructured_case
+      
+      BACKEND API READY:
+      - POST /api/turning-points/{tp_id}/expand - requires auth
+      - POST /api/cases/{case_id}/apply - requires auth, 403 if no link
+      - GET /api/cases/{case_id}/link-check/{tp_id} - checks link status
+      
+      TESTING NEEDED:
+      1. Test Expand endpoint with authentication
+      2. Test Apply endpoint - verify 403 when no Case→TP link exists
+      3. Test Apply endpoint - verify success when Case→TP link exists
+      4. Test link-check endpoint
+      
+      Frontend URL: http://localhost:3000 → Click "Show Demo"
+      Note: Demo mode uses mock data (no real API calls). Backend testing requires auth.
   - agent: "main"
     message: |
       Phase 3 implementation complete - RETESTING after hit radius fix (80px).
