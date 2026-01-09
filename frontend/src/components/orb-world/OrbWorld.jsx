@@ -316,12 +316,22 @@ export function OrbWorld({
       
       if (response.ok) {
         const data = await response.json();
-        // Highlight top 3 recommendations
-        const topIds = data.recommendations.slice(0, 3).map(r => r.turning_point_id);
-        setHighlightedOrbIds(topIds);
+        // Highlight top 3 recommendations with ranks
+        const topRecs = data.recommendations.slice(0, 3);
+        const topIds = topRecs.map(r => r.turning_point_id);
+        const ranks = {};
+        topRecs.forEach((r, i) => {
+          ranks[r.turning_point_id] = i + 1;
+        });
         
-        // Auto-clear highlights after 5 seconds
-        setTimeout(() => setHighlightedOrbIds([]), 5000);
+        setHighlightedOrbIds(topIds);
+        setHighlightRanks(ranks);
+        
+        // Auto-clear highlights after 8 seconds (Phase 5 spec)
+        setTimeout(() => {
+          setHighlightedOrbIds([]);
+          setHighlightRanks({});
+        }, 8000);
       }
     } catch (err) {
       console.error('Suggest-next failed:', err);
