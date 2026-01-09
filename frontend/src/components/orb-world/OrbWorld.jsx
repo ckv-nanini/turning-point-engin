@@ -117,6 +117,15 @@ export function OrbWorld({
   // Bottom sheet state (Phase 4A)
   const [sheetState, setSheetState] = useState(SHEET_STATE.HIDDEN);
   
+  // Phase 5: Visited orbs tracking
+  const [visitedOrbIds, setVisitedOrbIds] = useState(new Set());
+  
+  // Phase 5: Case-linked orbs tracking
+  const [linkedCaseOrbIds, setLinkedCaseOrbIds] = useState(new Set());
+  
+  // Phase 5: Highlight ranks for suggest-next
+  const [highlightRanks, setHighlightRanks] = useState({});
+  
   // Mobile tap state for double-tap detection
   const lastTapRef = useRef({ orbId: null, time: 0 });
   const tooltipTimeoutRef = useRef(null);
