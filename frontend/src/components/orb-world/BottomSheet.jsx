@@ -325,6 +325,8 @@ export function BottomSheet({
           provenance_summary: "Based on source document analysis"
         });
         setIsExpanding(false);
+        // Phase 6: Sound callback
+        if (onExpandComplete) onExpandComplete();
       }, 1500);
       return;
     }
