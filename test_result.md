@@ -311,7 +311,7 @@ frontend:
     file: "/app/frontend/src/components/orb-world/BottomSheet.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
@@ -325,14 +325,31 @@ frontend:
           - "expanded" badge appears at top
           - Button changes to "✓ Expanded" (disabled, violet border)
           - Caching works: button disabled after expansion, no repeat calls
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ EXPAND SUCCESS FULLY VERIFIED: Complete Phase 4B Expand functionality tested and working perfectly:
+          
+          TEST SCENARIO 1 RESULTS:
+          1. ✅ Click orb tp-1 → Bottom Sheet opens in Peek state
+          2. ✅ Peek state shows: Title "Core Decision Point", confidence/centrality badges, CORE CLAIM, "Expand Details" button
+          3. ✅ Click "Expand Details" → Sheet expands to full height, shows all 6 TP fields
+          4. ✅ Button text changes to "Generate Expansion"
+          5. ✅ Click "Generate Expansion" → Loading state "Expanding..." with spinner
+          6. ✅ Demo simulation completes after 2 seconds
+          7. ✅ Result shows: EXPANDED EXPLANATION with detailed text, KEY INSIGHTS with 3 bullet points, provenance summary "Based on source document analysis"
+          8. ✅ "expanded" badge appears at top
+          9. ✅ Button changes to "✓ Expanded" and is disabled (caching works)
+          
+          All Phase 4B Expand requirements met. Demo mode working perfectly.
 
   - task: "Apply Feature (Phase 4B)"
     implemented: true
-    working: true
+    working: false
     file: "/app/frontend/src/components/orb-world/ApplyPanel.jsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
@@ -350,6 +367,26 @@ frontend:
           - In non-demo mode, useLinkCheck hook checks if Case→TP link exists
           - If not linked: shows "Link Case to Apply" message with instructions
           - Backend returns 403 when link doesn't exist
+      - working: false
+        agent: "testing"
+        comment: |
+          ❌ APPLY FUNCTIONALITY ISSUE: Apply panel UI works but demo simulation fails:
+          
+          ✅ WORKING PARTS:
+          - Click "Apply to Case" → ApplyPanel opens correctly
+          - Title "Apply: Core Decision Point" displays
+          - "Your Context" label and textarea work
+          - Character count displays (34/2000 after entering text)
+          - Cancel and Apply buttons present
+          - Text input "I am evaluating a potential merger" accepted
+          
+          ❌ CRITICAL ISSUE:
+          - Apply button click does not trigger demo simulation
+          - No loading state "Applying..." appears
+          - No "Apply Complete" result shows
+          - Demo mode simulation not executing properly
+          
+          ROOT CAUSE: Apply button click handler may not be working in demo mode or demo simulation logic has an issue. The UI renders correctly but the handleApply function's demo simulation branch is not executing.
 
   - task: "Expand Backend API (Phase 4B)"
     implemented: true
