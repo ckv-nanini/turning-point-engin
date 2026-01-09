@@ -6,6 +6,7 @@
  * Phase 3C: Case Token, Satellites, Engine Wiring
  * Phase 4A: Bottom Sheet UI (replaces TP Overlay)
  * Phase 5: Visual Encoding (warm theme, archetype/confidence encoding)
+ * Phase 6: Semantic Zoom + Motion Polish + Sound Hooks
  */
 import React, { useEffect, useState, useRef, useMemo, useCallback, useReducer } from 'react';
 import { MotionEngine, RING_CONFIG } from './MotionEngine';
@@ -16,6 +17,9 @@ import { ActionSatellites } from './ActionSatellites';
 import { TitleTooltip } from './TitleTooltip';
 import { SourceSelector } from './SourceSelector';
 import { BACKGROUND } from './theme';
+import { ZOOM_LEVEL, ZOOM_CONFIG, useZoomController } from './ZoomController';
+import { useSoundManager, soundManager } from './SoundManager';
+import { MOTION_TIMING, MOTION_EASING } from './motion';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
