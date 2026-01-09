@@ -6,8 +6,12 @@
  * - Drag-drop onto a TP creates Case→TP link
  * - Prevents duplicate links
  * - Logs case_event: case_tp_linked
+ * 
+ * Phase 5: Visual update
+ * - Neutral fill with case accent outline
  */
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { CASE_ACCENT, BACKGROUND } from './theme';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -161,49 +165,74 @@ export function CaseToken({
   // Find hovered orb during drag
   const hoveredOrb = isDragging ? findOrbUnderPoint(position.x, position.y) : null;
   
+  // Get linked TPs set for external use
+  const getLinkedTpIds = () => linkedTpIds;
+  
   return (
     <>
-      {/* Main token */}
+      {/* Main token - Phase 5: Neutral fill with accent outline */}
       <div
         ref={tokenRef}
         className={`absolute cursor-grab select-none transition-transform ${
           isDragging ? 'cursor-grabbing scale-110' : 'hover:scale-105'
         }`}
         style={{
-          left: position.x - 24,
-          top: position.y - 24,
+          left: position.x - 22,
+          top: position.y - 22,
           zIndex: isDragging ? 100 : 25,
         }}
         onMouseDown={handleDragStart}
         onTouchStart={handleDragStart}
         data-testid="case-token"
+        data-linked-count={linkedTpIds.size}
       >
         <div 
-          className={`w-12 h-12 rounded-full flex items-center justify-center ${
-            isDragging 
-              ? 'bg-amber-500 shadow-lg shadow-amber-500/50' 
-              : 'bg-amber-600 hover:bg-amber-500'
-          }`}
+          className="w-11 h-11 rounded-lg flex items-center justify-center"
           style={{
+            backgroundColor: isDragging ? '#3d3930' : '#2d2a24',
+            border: `2px solid ${isDragging ? CASE_ACCENT.color : CASE_ACCENT.tokenOutline}`,
             boxShadow: isDragging 
-              ? '0 0 20px rgba(245, 158, 11, 0.6), 0 0 40px rgba(245, 158, 11, 0.3)'
-              : '0 0 12px rgba(245, 158, 11, 0.4)'
+              ? `0 0 16px ${CASE_ACCENT.color}, 0 4px 12px rgba(0,0,0,0.3)`
+              : `0 2px 8px rgba(0,0,0,0.2)`,
+            transition: 'all 0.2s ease'
           }}
         >
-          <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg 
+            className="w-5 h-5" 
+            fill="none" 
+            viewBox="0 0 24 24" 
+            stroke="currentColor"
+            style={{ color: CASE_ACCENT.color }}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
         </div>
         
         {/* Label */}
         {!isDragging && (
-          <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs text-zinc-500 whitespace-nowrap">
+          <div 
+            className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs whitespace-nowrap"
+            style={{ color: 'rgba(180, 160, 130, 0.6)' }}
+          >
             {isDemo ? 'Demo' : 'Case'}
+          </div>
+        )}
+        
+        {/* Link count badge */}
+        {linkedTpIds.size > 0 && !isDragging && (
+          <div
+            className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-xs"
+            style={{
+              backgroundColor: CASE_ACCENT.color,
+              color: '#1a1612'
+            }}
+          >
+            {linkedTpIds.size}
           </div>
         )}
       </div>
       
-      {/* Drag line */}
+      {/* Drag line - Phase 5: Case accent color */}
       {isDragging && (
         <svg
           className="absolute inset-0 pointer-events-none"
@@ -214,9 +243,10 @@ export function CaseToken({
             y1={defaultPosition.y}
             x2={position.x}
             y2={position.y}
-            stroke="rgba(245, 158, 11, 0.5)"
-            strokeWidth="2"
-            strokeDasharray="4 4"
+            stroke={CASE_ACCENT.color}
+            strokeWidth={CASE_ACCENT.linkWidth}
+            strokeDasharray="6 4"
+            strokeOpacity="0.6"
           />
         </svg>
       )}
@@ -224,33 +254,36 @@ export function CaseToken({
       {/* Hover indicator on orb */}
       {hoveredOrb && (
         <div
-          className="absolute pointer-events-none"
+          className="absolute pointer-events-none rounded-full"
           style={{
             left: hoveredOrb.position.x - 20,
             top: hoveredOrb.position.y - 20,
             width: 40,
             height: 40,
             border: linkedTpIds.has(hoveredOrb.id) 
-              ? '2px dashed #ef4444' 
-              : '2px dashed #fbbf24',
-            borderRadius: '50%',
+              ? '2px dashed rgba(180, 100, 80, 0.6)' 
+              : `2px dashed ${CASE_ACCENT.color}`,
             zIndex: 98
           }}
         />
       )}
       
-      {/* Feedback message */}
+      {/* Feedback message - Phase 5: Neutral styling */}
       {showFeedback && (
         <div
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50"
         >
-          <div className={`px-4 py-2 rounded-lg text-sm font-medium shadow-lg ${
-            showFeedback.type === 'success' 
-              ? 'bg-emerald-900/90 text-emerald-200'
-              : showFeedback.type === 'duplicate'
-              ? 'bg-amber-900/90 text-amber-200'
-              : 'bg-red-900/90 text-red-200'
-          }`}>
+          <div 
+            className="px-4 py-2 rounded-lg text-sm font-medium shadow-lg"
+            style={{
+              backgroundColor: showFeedback.type === 'success' 
+                ? 'rgba(130, 150, 120, 0.9)'
+                : showFeedback.type === 'duplicate'
+                ? 'rgba(180, 150, 90, 0.9)'
+                : 'rgba(150, 100, 90, 0.9)',
+              color: '#1a1612'
+            }}
+          >
             {showFeedback.type === 'success' && '✓ Linked to TP'}
             {showFeedback.type === 'duplicate' && '⚠ Already linked'}
             {showFeedback.type === 'error' && (showFeedback.message || 'Error')}
