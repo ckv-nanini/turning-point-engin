@@ -577,6 +577,7 @@ export function OrbWorld({
 /**
  * Demo/standalone version with mock data
  * Phase 5: Visual encoding with warm parchment theme
+ * Phase 6: Semantic zoom + motion polish + sound hooks
  */
 export function OrbWorldDemo({ width = 600, height = 600 }) {
   const containerRef = useRef(null);
@@ -599,6 +600,12 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
   
   // Bottom sheet state (Phase 4A)
   const [sheetState, setSheetState] = useState(SHEET_STATE.HIDDEN);
+  
+  // Phase 6: Semantic zoom
+  const { level: zoomLevel, config: zoomConfig, zoomIn, zoomOut, setLevel: setZoomLevel, canZoomIn, canZoomOut } = useZoomController(ZOOM_LEVEL.EXPLORE);
+  
+  // Phase 6: Sound manager (muted by default)
+  const { enabled: soundEnabled, toggleSound } = useSoundManager();
   
   // Mobile tap state
   const lastTapRef = useRef({ orbId: null, time: 0 });
