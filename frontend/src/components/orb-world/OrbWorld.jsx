@@ -878,16 +878,19 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     }
   }, [canZoomIn, canZoomOut, zoomIn, zoomOut]);
   
-  // Phase 6: Coordinate sheet with zoom level
-  useEffect(() => {
-    const config = ZOOM_CONFIG[zoomLevel];
-    
+  // Phase 6: Coordinate sheet with zoom level - use callback instead of effect
+  const handleZoomLevelChange = useCallback((newLevel) => {
     // Level 0 forces sheet hidden
-    if (zoomLevel === ZOOM_LEVEL.OVERVIEW && sheetState !== SHEET_STATE.HIDDEN) {
-      setSheetState(SHEET_STATE.HIDDEN);
+    if (newLevel === ZOOM_LEVEL.OVERVIEW && selectedOrbId) {
       setSelectedOrbId(null);
+      setSheetState(SHEET_STATE.HIDDEN);
     }
-  }, [zoomLevel, sheetState]);
+  }, [selectedOrbId]);
+  
+  // Watch for zoom level changes via wheel/pinch
+  useEffect(() => {
+    handleZoomLevelChange(zoomLevel);
+  }, [zoomLevel, handleZoomLevelChange]);
   
   return (
     <div 
