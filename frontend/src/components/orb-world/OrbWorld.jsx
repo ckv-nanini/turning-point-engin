@@ -812,6 +812,11 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     // Update artifact
     setCurrentArtifactId(newArtifactId);
     
+    // Phase 6: Sound on source switch
+    soundManager.onSourceSwitch();
+    // Reset zoom to explore
+    setZoomLevel(ZOOM_LEVEL.EXPLORE);
+    
     // In demo, simulate initial TP highlight (random orb)
     setTimeout(() => {
       if (orbs.length > 0) {
@@ -822,7 +827,67 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
         }
       }
     }, 500);
-  }, [orbs]);
+  }, [orbs, setZoomLevel]);
+  
+  // Phase 6: Handle wheel zoom (desktop)
+  const handleWheel = useCallback((e) => {
+    // Prevent page scroll
+    e.preventDefault();
+    
+    // Zoom in on scroll up (negative deltaY), out on scroll down
+    if (e.deltaY < -30 && canZoomIn) {
+      zoomIn();
+    } else if (e.deltaY > 30 && canZoomOut) {
+      zoomOut();
+    }
+  }, [canZoomIn, canZoomOut, zoomIn, zoomOut]);
+  
+  // Phase 6: Handle pinch zoom (mobile) - track touch distance
+  const touchStartRef = useRef({ distance: 0 });
+  
+  const getTouchDistance = (touches) => {
+    if (touches.length < 2) return 0;
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+  
+  const handleTouchStart = useCallback((e) => {
+    if (e.touches.length === 2) {
+      touchStartRef.current.distance = getTouchDistance(e.touches);
+    }
+  }, []);
+  
+  const handleTouchMove = useCallback((e) => {
+    if (e.touches.length === 2) {
+      const currentDistance = getTouchDistance(e.touches);
+      const startDistance = touchStartRef.current.distance;
+      
+      if (startDistance > 0) {
+        const ratio = currentDistance / startDistance;
+        
+        // Pinch out = zoom in, pinch in = zoom out
+        if (ratio > 1.3 && canZoomIn) {
+          zoomIn();
+          touchStartRef.current.distance = currentDistance;
+        } else if (ratio < 0.7 && canZoomOut) {
+          zoomOut();
+          touchStartRef.current.distance = currentDistance;
+        }
+      }
+    }
+  }, [canZoomIn, canZoomOut, zoomIn, zoomOut]);
+  
+  // Phase 6: Coordinate sheet with zoom level
+  useEffect(() => {
+    const config = ZOOM_CONFIG[zoomLevel];
+    
+    // Level 0 forces sheet hidden
+    if (zoomLevel === ZOOM_LEVEL.OVERVIEW && sheetState !== SHEET_STATE.HIDDEN) {
+      setSheetState(SHEET_STATE.HIDDEN);
+      setSelectedOrbId(null);
+    }
+  }, [zoomLevel, sheetState]);
   
   return (
     <div 
@@ -831,15 +896,44 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
       style={{ 
         width, 
         height,
-        border: `1px solid ${BACKGROUND.border}`
+        border: `1px solid ${BACKGROUND.border}`,
+        transition: `all ${MOTION_TIMING.zoomTransition}ms ${MOTION_EASING.gentle}`
       }}
       data-testid="orb-world-demo"
+      data-zoom-level={zoomLevel}
       onClick={(e) => {
         if (e.target === containerRef.current) {
           handleDeselect();
         }
       }}
+      onWheel={handleWheel}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
     >
+      {/* Phase 6: Zoom level indicator + sound toggle */}
+      <div className="absolute top-2 right-2 z-50 flex items-center gap-2">
+        <div 
+          className="px-2 py-1 rounded text-xs"
+          style={{ 
+            backgroundColor: 'rgba(30, 28, 24, 0.8)',
+            color: 'rgba(200, 180, 150, 0.7)'
+          }}
+        >
+          L{zoomLevel}
+        </div>
+        <button
+          onClick={toggleSound}
+          className="w-6 h-6 flex items-center justify-center rounded"
+          style={{ 
+            backgroundColor: 'rgba(30, 28, 24, 0.8)',
+            color: soundEnabled ? 'rgba(200, 180, 150, 0.9)' : 'rgba(200, 180, 150, 0.3)'
+          }}
+          title={soundEnabled ? 'Sound On' : 'Sound Off (default)'}
+        >
+          {soundEnabled ? '🔊' : '🔇'}
+        </button>
+      </div>
+      
       {/* Demo source selector */}
       <div className="absolute top-2 left-2 z-40">
         <SourceSelector
