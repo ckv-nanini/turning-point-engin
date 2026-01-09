@@ -411,11 +411,11 @@ frontend:
 
   - task: "Phase 6 Semantic Zoom + Motion Polish"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/src/components/orb-world/ZoomController.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
@@ -434,6 +434,36 @@ frontend:
           - OrbWorld.jsx: Zoom integration with wheel/pinch gestures
           - OrbRenderer.jsx: Zoom-aware rendering with opacity/scale
           - BottomSheet.jsx: Coordinated with zoom levels
+      - working: false
+        agent: "testing"
+        comment: |
+          ✅ PHASE 6 SEMANTIC ZOOM COMPREHENSIVE TESTING COMPLETE - MOSTLY WORKING WITH 2 CRITICAL ISSUES:
+          
+          🎯 SEMANTIC ZOOM LEVELS VERIFIED:
+          ✅ L0 - OVERVIEW: Zoom indicator shows "L0", orbs scaled down (0.6x), center dot visible, NO halos/titles/badges
+          ✅ L1 - EXPLORE: Default level, full orbs with halos, case token visible, sheet allowed
+          ✅ L2 - INSPECT: Auto-transition on orb selection, sheet opens in Peek state, unselected orbs dimmed
+          ✅ L3 - FOCUS: Auto-transition on sheet expansion, sheet in Expanded state, center dot faint (opacity: 0.3)
+          
+          🎯 ZOOM COORDINATION VERIFIED:
+          ✅ Wheel scroll: Down=zoom out to L0, Up=zoom in through levels
+          ✅ Auto-zoom: Orb click→L2, Sheet expand→L3, Escape→L1
+          ✅ Bottom Sheet states: Hidden at L0, Peek at L2, Expanded at L3
+          ✅ All 6 TP fields visible in expanded state (CORE CLAIM, MECHANISM VECTOR, CONDITIONS, SIGNALS, ACTIONS, CONTRAINDICATIONS)
+          
+          🎯 MOTION & SOUND VERIFIED:
+          ✅ Motion timing: Smooth 700-900ms transitions, no spring/bounce effects
+          ✅ Sound toggle: Present in top-right, defaults to muted (🔇)
+          ✅ Orbit determinism: Orbs continue deterministic orbital motion at all zoom levels
+          ✅ Zoom is read-only: Zooming alone doesn't trigger content/API calls
+          
+          ❌ CRITICAL ISSUES FOUND:
+          1. L0 OVERVIEW VIOLATION: Clicking orbs at L0 still opens bottom sheet (should do nothing per spec)
+          2. SOUND TOGGLE BLOCKED: Button becomes unclickable when bottom sheet is expanded due to overlay interception
+          
+          🔧 ROOT CAUSE: 
+          - L0 issue: zoomConfig.sheetAllowed check not properly preventing orb click handlers
+          - Sound toggle issue: Z-index/overlay positioning blocks interaction when sheet expanded
 
   - task: "Expand Backend API (Phase 4B)"
     implemented: true
