@@ -698,8 +698,13 @@ export function OrbWorldDemo({ width = 600, height = 600 }) {
     }
   }, [orbs, selectedOrbId]);
   
-  // Handle click/tap
+  // Handle click/tap - Phase 6: Block interactions at L0
   const handleOrbClick = useCallback((orbId, isMobile = false) => {
+    // Phase 6: At Overview level (L0), orbs are non-interactive
+    if (zoomLevel === ZOOM_LEVEL.OVERVIEW) {
+      return;
+    }
+    
     const now = Date.now();
     const lastTap = lastTapRef.current;
     
