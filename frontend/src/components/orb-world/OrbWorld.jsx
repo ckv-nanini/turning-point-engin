@@ -5,6 +5,7 @@
  * Phase 3B: Interaction Ladder + TP Overlay
  * Phase 3C: Case Token, Satellites, Engine Wiring
  * Phase 4A: Bottom Sheet UI (replaces TP Overlay)
+ * Phase 5: Visual Encoding (warm theme, archetype/confidence encoding)
  */
 import React, { useEffect, useState, useRef, useMemo, useCallback, useReducer } from 'react';
 import { MotionEngine, RING_CONFIG } from './MotionEngine';
@@ -14,6 +15,7 @@ import { CaseToken } from './CaseToken';
 import { ActionSatellites } from './ActionSatellites';
 import { TitleTooltip } from './TitleTooltip';
 import { SourceSelector } from './SourceSelector';
+import { BACKGROUND } from './theme';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
