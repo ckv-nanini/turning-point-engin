@@ -455,8 +455,12 @@ export function OrbWorld({
   return (
     <div 
       ref={containerRef}
-      className="relative bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden"
-      style={{ width, height }}
+      className="relative orb-world-bg rounded-xl overflow-hidden"
+      style={{ 
+        width, 
+        height,
+        border: `1px solid ${BACKGROUND.border}`
+      }}
       data-testid="orb-world"
       onClick={(e) => {
         // Deselect if clicking on background
@@ -490,12 +494,15 @@ export function OrbWorld({
       {/* Center dot (source of truth) */}
       <CenterDot x={center.x} y={center.y} />
       
-      {/* Orbiting turning point orbs */}
+      {/* Orbiting turning point orbs - Phase 5: with visual encoding */}
       <OrbRenderer 
         orbs={orbs} 
         selectedId={selectedOrbId}
         hoveredId={hoveredOrbId}
         highlightedIds={highlightedOrbIds}
+        highlightRanks={highlightRanks}
+        visitedIds={visitedOrbIds}
+        linkedCaseIds={linkedCaseOrbIds}
         onHover={handleOrbHover}
         onClick={handleOrbClick}
       />
@@ -518,7 +525,7 @@ export function OrbWorld({
         />
       )}
       
-      {/* Case token (draggable) */}
+      {/* Case token (draggable) - Phase 5: track linked orbs */}
       {caseId && (
         <CaseToken
           caseId={caseId}
@@ -526,6 +533,8 @@ export function OrbWorld({
           containerRef={containerRef}
           orbs={orbs}
           onLinkCreated={(tpId) => {
+            // Phase 5: Track case-linked orbs
+            setLinkedCaseOrbIds(prev => new Set([...prev, tpId]));
             logCaseEvent('case_tp_linked', { turning_point_id: tpId }, tpId);
           }}
         />
