@@ -91,3 +91,8 @@ backend/.env
 .env
 *.env
 *.env.*
+
+# allow env templates
+.env.example
+.env.sample
+.env.template
